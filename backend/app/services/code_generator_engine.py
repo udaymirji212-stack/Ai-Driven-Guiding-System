@@ -800,7 +800,13 @@ api_router.include_router({table_name}_router)
         # ---------------------------------------------------------
         # 11. Backend: tests/test_api.py (Automated Runnable Test Suite)
         # ---------------------------------------------------------
-        tests_py = f'''import pytest
+        tests_py = f'''import os
+import sys
+import pytest
+
+# Ensure backend root is on sys.path for direct VS Code and CLI execution
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -908,6 +914,38 @@ def test_{entity_snake}_crud_operations():
             "file_type": "backend",
             "content": tests_py,
         })
+
+        # Backend pytest.ini
+        files.append({
+            "path": "backend/pytest.ini",
+            "filename": "pytest.ini",
+            "extension": "ini",
+            "language": "ini",
+            "file_type": "config",
+            "content": '''[pytest]
+pythonpath = .
+testpaths = tests
+filterwarnings = ignore::DeprecationWarning
+''',
+        })
+
+        # Package __init__.py files
+        for init_path in [
+            "backend/app/__init__.py",
+            "backend/app/core/__init__.py",
+            "backend/app/models/__init__.py",
+            "backend/app/schemas/__init__.py",
+            "backend/app/api/__init__.py",
+            "backend/tests/__init__.py",
+        ]:
+            files.append({
+                "path": init_path,
+                "filename": "__init__.py",
+                "extension": "py",
+                "language": "python",
+                "file_type": "backend",
+                "content": '"""Package marker."""\n',
+            })
 
         # ---------------------------------------------------------
         # 12. Backend: requirements.txt & Dockerfile
@@ -1468,6 +1506,265 @@ services:
     "vite": "^5.4.1"
   }}
 }}
+''',
+        })
+
+        # 18. Frontend: index.html
+        files.append({
+            "path": "frontend/index.html",
+            "filename": "index.html",
+            "extension": "html",
+            "language": "html",
+            "file_type": "frontend",
+            "content": f'''<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{project_name}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased font-sans">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+''',
+        })
+
+        # 19. Frontend: src/main.tsx
+        files.append({
+            "path": "frontend/src/main.tsx",
+            "filename": "main.tsx",
+            "extension": "tsx",
+            "language": "typescript",
+            "file_type": "frontend",
+            "content": '''import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);
+''',
+        })
+
+        # 20. Frontend: src/index.css
+        files.append({
+            "path": "frontend/src/index.css",
+            "filename": "index.css",
+            "extension": "css",
+            "language": "css",
+            "file_type": "frontend",
+            "content": '''@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+''',
+        })
+
+        # 21. Frontend: vite.config.ts
+        files.append({
+            "path": "frontend/vite.config.ts",
+            "filename": "vite.config.ts",
+            "extension": "ts",
+            "language": "typescript",
+            "file_type": "config",
+            "content": '''import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5173,
+    host: true,
+  },
+});
+''',
+        })
+
+        # 22. VS Code Configuration: .vscode/launch.json
+        files.append({
+            "path": ".vscode/launch.json",
+            "filename": "launch.json",
+            "extension": "json",
+            "language": "json",
+            "file_type": "config",
+            "content": f'''{{
+  "version": "0.2.0",
+  "configurations": [
+    {{
+      "name": "🚀 Run FastAPI Backend",
+      "type": "python",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app.main:app",
+        "--reload",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ],
+      "cwd": "${{workspaceFolder}}/backend",
+      "jinja": true,
+      "justMyCode": true
+    }},
+    {{
+      "name": "🧪 Run Pytest Suite",
+      "type": "python",
+      "request": "launch",
+      "module": "pytest",
+      "cwd": "${{workspaceFolder}}/backend"
+    }}
+  ]
+}}
+''',
+        })
+
+        # 23. VS Code Configuration: .vscode/tasks.json
+        files.append({
+            "path": ".vscode/tasks.json",
+            "filename": "tasks.json",
+            "extension": "json",
+            "language": "json",
+            "file_type": "config",
+            "content": f'''{{
+  "version": "2.0.0",
+  "tasks": [
+    {{
+      "label": "🚀 Start Full Stack (Run Script)",
+      "type": "shell",
+      "command": "chmod +x run.sh && ./run.sh",
+      "problemMatcher": [],
+      "group": {{
+        "kind": "build",
+        "isDefault": true
+      }}
+    }},
+    {{
+      "label": "🟢 Start Backend (FastAPI)",
+      "type": "shell",
+      "command": "cd backend && python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt && uvicorn app.main:app --reload --port 8000",
+      "problemMatcher": []
+    }},
+    {{
+      "label": "💻 Start Frontend (Vite React)",
+      "type": "shell",
+      "command": "cd frontend && npm install && npm run dev",
+      "problemMatcher": []
+    }}
+  ]
+}}
+''',
+        })
+
+        # 24. One-Click Startup Script for macOS/Linux: run.sh
+        files.append({
+            "path": "run.sh",
+            "filename": "run.sh",
+            "extension": "sh",
+            "language": "bash",
+            "file_type": "script",
+            "content": f'''#!/bin/bash
+echo "===================================================="
+echo "🚀 Launching {project_name} in VS Code"
+echo "===================================================="
+
+# 1. Start Backend
+echo "📦 Setting up Python backend virtual environment..."
+cd backend
+python3 -m venv venv 2>/dev/null || python -m venv venv
+source venv/bin/activate 2>/dev/null || source venv/Scripts/activate
+pip install -r requirements.txt
+
+echo "🟢 Starting FastAPI server at http://localhost:8000..."
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload &
+BACKEND_PID=$!
+cd ..
+
+# 2. Start Frontend
+if [ -d "frontend" ]; then
+  echo "📦 Installing frontend dependencies..."
+  cd frontend
+  npm install
+  echo "💻 Starting Vite UI at http://localhost:5173..."
+  npm run dev &
+  FRONTEND_PID=$!
+  cd ..
+fi
+
+echo "===================================================="
+echo "✨ {project_name} is running!"
+echo "📡 Backend API:      http://localhost:8000"
+echo "📚 Swagger Docs:     http://localhost:8000/docs"
+echo "💻 Frontend UI:      http://localhost:5173"
+echo "===================================================="
+echo "Press [CTRL+C] to stop all servers."
+
+trap "kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; exit" SIGINT SIGTERM
+wait
+''',
+        })
+
+        # 25. One-Click Startup Script for Windows: run.bat
+        files.append({
+            "path": "run.bat",
+            "filename": "run.bat",
+            "extension": "bat",
+            "language": "bat",
+            "file_type": "script",
+            "content": f'''@echo off
+echo ====================================================
+echo 🚀 Launching {project_name} in VS Code (Windows)
+echo ====================================================
+
+cd backend
+if not exist venv (
+    echo 📦 Creating Python virtual environment...
+    python -m venv venv
+)
+call venv\\Scripts\\activate.bat
+pip install -r requirements.txt
+start "Backend (FastAPI)" cmd /k "uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+cd ..
+
+if exist frontend (
+    cd frontend
+    call npm install
+    start "Frontend (Vite)" cmd /k "npm run dev"
+    cd ..
+)
+
+echo ====================================================
+echo ✨ {project_name} is running!
+echo 📡 Backend API:      http://localhost:8000
+echo 📚 Swagger Docs:     http://localhost:8000/docs
+echo 💻 Frontend UI:      http://localhost:5173
+echo ====================================================
+''',
+        })
+
+        # 26. Environment Variables Example: backend/.env.example
+        files.append({
+            "path": "backend/.env.example",
+            "filename": ".env.example",
+            "extension": "env",
+            "language": "shell",
+            "file_type": "config",
+            "content": f'''PROJECT_NAME="{project_name}"
+DATABASE_URL="sqlite:///./{clean_name}.db"
+SECRET_KEY="development_jwt_secret_key_please_change_in_production_32chars"
+CORS_ORIGINS="http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173"
 ''',
         })
 

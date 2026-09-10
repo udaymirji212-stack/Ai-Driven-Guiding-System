@@ -197,5 +197,10 @@ export const workflowApi = {
     const filename = `${projectName.toLowerCase().replace(/\s+/g, '_')}_source.zip`;
     return apiClient.download(`/projects/${projectId}/export/zip`, filename);
   },
+
+  openInVSCode: (projectId: string) => {
+    return apiClient.post(`/projects/${projectId}/export/open-vscode`);
+  },
 };
+
 

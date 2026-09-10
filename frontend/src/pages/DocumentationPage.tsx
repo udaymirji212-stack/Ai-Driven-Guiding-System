@@ -22,6 +22,9 @@ export const DocumentationPage: React.FC = () => {
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isOpeningVSCode, setIsOpeningVSCode] = useState(false);
+  const [vscodeResult, setVscodeResult] = useState<any | null>(null);
+  const [copiedCmd, setCopiedCmd] = useState(false);
 
   // Fetch Documentation
   const { data: docs = [], isLoading } = useQuery({
@@ -67,6 +70,27 @@ export const DocumentationPage: React.FC = () => {
     }
   };
 
+  const handleOpenVSCode = async () => {
+    try {
+      setIsOpeningVSCode(true);
+      const res = await exportApi.openInVSCode(projectId!);
+      setVscodeResult(res);
+      confetti({
+        particleCount: 120,
+        spread: 85,
+        origin: { y: 0.5 },
+        colors: ['#0284C7', '#38BDF8', '#84CC16'],
+      });
+      if (res?.vscode_uri) {
+        window.location.href = res.vscode_uri;
+      }
+    } catch (err: any) {
+      alert(err.message || 'Failed to open project in VS Code');
+    } finally {
+      setIsOpeningVSCode(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="text-center py-20 font-sans">
@@ -97,7 +121,7 @@ export const DocumentationPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             variant="outline"
             size="sm"
@@ -105,20 +129,69 @@ export const DocumentationPage: React.FC = () => {
             isLoading={generateMutation.isPending}
             onClick={() => generateMutation.mutate()}
           >
-            Regenerate Docs
+            Regenerate
+          </Button>
+
+          <Button
+            variant="outline"
+            size="md"
+            className="border-sky-500/50 bg-sky-50 text-sky-700 hover:bg-sky-100 font-semibold"
+            isLoading={isOpeningVSCode}
+            onClick={handleOpenVSCode}
+          >
+            ⚡ Open in VS Code
           </Button>
 
           <Button
             variant="accent"
-            size="lg"
+            size="md"
             icon={<Download className="w-4 h-4" />}
             isLoading={isExporting}
             onClick={handleDownloadZip}
           >
-            Download Project .ZIP
+            Download .ZIP
           </Button>
         </div>
       </div>
+
+      {/* VS Code Feedback Toast Card */}
+      {vscodeResult && (
+        <div className="rounded-2xl bg-zinc-900 text-white p-5 border border-sky-500/40 shadow-xl space-y-3 animate-fade-in">
+          <div className="flex items-center justify-between">
+            <span className="text-sky-400 font-mono text-xs font-bold uppercase tracking-wider">
+              🚀 Project Ready in VS Code
+            </span>
+            <button
+              onClick={() => setVscodeResult(null)}
+              className="text-xs text-zinc-400 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="bg-zinc-800/80 p-3 rounded-xl border border-zinc-700">
+              <span className="text-zinc-400 text-[10px] block font-mono">LOCATION:</span>
+              <p className="font-mono text-zinc-200 select-all break-all">{vscodeResult.local_path}</p>
+            </div>
+            <div className="bg-zinc-800/80 p-3 rounded-xl border border-zinc-700 flex items-center justify-between">
+              <div>
+                <span className="text-zinc-400 text-[10px] block font-mono">RUN COMMAND:</span>
+                <p className="font-mono text-emerald-400 font-bold select-all">{vscodeResult.run_command}</p>
+              </div>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(vscodeResult.run_command);
+                  setCopiedCmd(true);
+                  setTimeout(() => setCopiedCmd(false), 2000);
+                }}
+                className="px-2.5 py-1 text-[11px] bg-zinc-700 hover:bg-zinc-600 rounded-lg text-white font-mono"
+              >
+                {copiedCmd ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Layout: Nav Tabs on Left, Content on Right */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
