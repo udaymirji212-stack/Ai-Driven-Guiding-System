@@ -10,15 +10,15 @@ class DomainAnalyzer:
     """
 
     DOMAINS = {
-        "fintech": ["fintech", "finance", "money", "wealth", "expense", "budget", "invoice", "payment", "bank", "crypto", "trading", "investment", "tax", "billing", "subscription", "wallet"],
-        "healthtech": ["health", "med", "doctor", "patient", "clinic", "hospital", "telehealth", "ehr", "emr", "prescription", "triage", "therapy", "clinical", "pharmacy", "vital"],
-        "ecommerce": ["ecommerce", "e-commerce", "shop", "store", "product", "cart", "order", "inventory", "marketplace", "checkout", "retail", "vendor", "shipping"],
-        "ai_knowledge": ["rag", "llm", "ai", "document", "knowledge", "vector", "embedding", "semantic", "search", "citation", "nlp", "prompt", "summariz"],
-        "devops_saas": ["saas", "devops", "cloud", "monitor", "metric", "deploy", "pipeline", "ci/cd", "log", "incident", "server", "cluster", "kubernetes", "api gateway", "observability", "uptime"],
-        "edtech": ["education", "course", "student", "teacher", "quiz", "lesson", "school", "lms", "learning", "grade", "assignment", "academy", "curriculum"],
-        "logistics": ["logistic", "fleet", "driver", "vehicle", "warehouse", "freight", "route", "package", "delivery", "dispatch", "tracking", "cargo", "supply chain"],
+        "fintech": ["fintech", "finance", "wealth", "expense", "budget", "invoice", "payment", "bank", "crypto", "trading", "investment", "tax", "billing", "wallet", "ledger", "cashflow", "payroll", "treasury"],
+        "healthtech": ["health", "healthtech", "doctor", "patient", "clinic", "hospital", "telehealth", "ehr", "emr", "prescription", "triage", "therapy", "clinical", "pharmacy", "vitals", "medical", "physician"],
+        "ecommerce": ["ecommerce", "e-commerce", "shop", "store", "product catalog", "shopping cart", "cart", "inventory", "marketplace", "checkout", "retail", "vendor", "storefront"],
+        "ai_knowledge": ["rag", "llm", "vector", "embedding", "semantic search", "knowledge base", "neural", "citations", "document lake", "chunking"],
+        "devops_saas": ["devops", "kubernetes", "cluster", "observability", "ci/cd", "uptime", "microservice", "infrastructure", "server monitoring", "telemetry"],
+        "edtech": ["education", "edtech", "course", "student", "teacher", "quiz", "lesson", "school", "lms", "learning management", "gradebook", "academy", "curriculum"],
+        "logistics": ["logistics", "fleet", "freight", "dispatch", "shipment", "cargo", "warehouse distribution", "supply chain", "trucking"],
         "realestate": ["real estate", "property", "tenant", "landlord", "rent", "lease", "apartment", "listing", "mortgage", "realtor", "housing"],
-        "social_crm": ["crm", "customer", "lead", "contact", "deal", "pipeline", "sales", "social", "community", "chat", "message", "feed", "forum"]
+        "social_crm": ["crm", "lead", "contact directory", "deal pipeline", "sales pipeline", "sales forecasting", "pipeline management"]
     }
 
     @classmethod
@@ -26,7 +26,7 @@ class DomainAnalyzer:
         lowered = text.lower()
         scores = {}
         for domain, keywords in cls.DOMAINS.items():
-            score = sum(1 for kw in keywords if re.search(r'\b' + re.escape(kw), lowered))
+            score = sum(1 for kw in keywords if kw in lowered or re.search(r'\b' + re.escape(kw) + r'\b', lowered))
             if score > 0:
                 scores[domain] = score
         if scores:
