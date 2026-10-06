@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import Editor from '@monaco-editor/react';
 import { workflowApi } from '../../services/workflowApi';
+import { projectApi } from '../../services/projectApi';
 import type { GeneratedFile, FileTreeNode } from '../../types/workspace';
 import type { Project } from '../../types/project';
+import { getThemeById } from '../../constants/themes';
+import type { UIThemeId } from '../../types/theme';
+import { ThemeSelector } from '../common/ThemeSelector';
+import { Modal } from '../common/Modal';
 import {
   Folder,
   FolderOpen,
@@ -17,6 +22,9 @@ import {
   Loader2,
   ChevronRight,
   ChevronDown,
+  Palette,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 
 interface WorkspaceStageProps {
@@ -41,6 +49,11 @@ export const WorkspaceStage: React.FC<WorkspaceStageProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
   const [collapsedFolders, setCollapsedFolders] = useState<Record<string, boolean>>({});
+  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
+  const [currentThemeId, setCurrentThemeId] = useState<UIThemeId>((project.ui_theme as UIThemeId) || 'obsidian-dark');
+  const [isApplyingTheme, setIsApplyingTheme] = useState(false);
+
+  const activeTheme = getThemeById(currentThemeId);
 
   const loadWorkspace = async () => {
     try {
@@ -132,6 +145,19 @@ export const WorkspaceStage: React.FC<WorkspaceStageProps> = ({
     navigator.clipboard.writeText(editorContent);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleApplyNewTheme = async () => {
+    setIsApplyingTheme(true);
+    try {
+      await projectApi.updateProject(project.id, { ui_theme: currentThemeId });
+      await workflowApi.generateCode(project.id, { force_regenerate: true });
+      await loadWorkspace();
+      if (onRefreshProject) onRefreshProject();
+      setIsThemeModalOpen(false);
+    } finally {
+      setIsApplyingTheme(false);
+    }
   };
 
   const toggleFolder = (folderPath: string) => {
@@ -245,10 +271,24 @@ export const WorkspaceStage: React.FC<WorkspaceStageProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Active Theme Badge & Customizer trigger */}
+          <button
+            type="button"
+            onClick={() => setIsThemeModalOpen(true)}
+            className="inline-flex items-center space-x-2 rounded-xl bg-ivory-200 hover:bg-ivory-300 px-3.5 py-2.5 text-xs font-bold text-forest-900 transition-colors shadow-xs cursor-pointer border border-forest-900/10"
+          >
+            <span
+              className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0"
+              style={{ backgroundColor: activeTheme.palette.primary }}
+            />
+            <span>Theme: {activeTheme.name}</span>
+            <Palette className="w-3.5 h-3.5 text-forest-700 ml-0.5" />
+          </button>
+
           <button
             onClick={onAdvance}
-            className="inline-flex items-center space-x-2 rounded-xl bg-forest-900 px-5 py-2.5 text-xs font-bold text-lime-400 shadow-md hover:bg-forest-950 transition-all"
+            className="inline-flex items-center space-x-2 rounded-xl bg-forest-900 px-5 py-2.5 text-xs font-bold text-lime-400 shadow-md hover:bg-forest-950 transition-all cursor-pointer"
           >
             <ShieldCheck className="h-4 w-4" />
             <span>Proceed to AI Review & Tests</span>
@@ -440,6 +480,51 @@ export const WorkspaceStage: React.FC<WorkspaceStageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* UI Theme Customizer Modal */}
+      <Modal
+        isOpen={isThemeModalOpen}
+        onClose={() => setIsThemeModalOpen(false)}
+        title="Web Visual Design & Theme Customizer"
+        description="Switch the design system, color palette, and visual tokens for this web application."
+        maxWidth="4xl"
+      >
+        <div className="space-y-6 pt-2 font-sans">
+          <ThemeSelector
+            selectedThemeId={currentThemeId}
+            onSelectTheme={(themeId) => setCurrentThemeId(themeId)}
+            showPreview={true}
+          />
+
+          <div className="flex items-center justify-end space-x-3 pt-4 border-t border-zinc-100">
+            <button
+              type="button"
+              onClick={() => setIsThemeModalOpen(false)}
+              className="rounded-full px-5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleApplyNewTheme}
+              disabled={isApplyingTheme}
+              className="inline-flex items-center space-x-2 rounded-full bg-zinc-900 px-6 py-2 text-xs font-medium text-white shadow-sm transition-all hover:bg-black disabled:opacity-50 cursor-pointer"
+            >
+              {isApplyingTheme ? (
+                <>
+                  <RefreshCw className="h-4 w-4 animate-spin text-indigo-400" />
+                  <span>Regenerating UI with New Theme...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4 text-indigo-400" />
+                  <span>Apply Theme & Regenerate UI</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

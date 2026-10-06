@@ -37,6 +37,9 @@ async def generate_project_architecture(
         project_name=project.name,
         idea=project.business_idea,
         tech_stack=project.preferred_tech_stack,
+        target_users=project.target_users or "",
+        problem=project.main_problem or "",
+        features=project.expected_features or "",
     )
 
     arch = db.query(ArchitectureDesign).filter(ArchitectureDesign.project_id == project.id).first()

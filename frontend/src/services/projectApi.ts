@@ -8,6 +8,7 @@ export interface CreateProjectPayload {
   main_problem?: string;
   expected_features?: string;
   preferred_tech_stack?: string;
+  ui_theme?: string;
   constraints?: string;
 }
 

@@ -8,6 +8,7 @@ export interface Project {
   main_problem?: string;
   expected_features?: string;
   preferred_tech_stack: string;
+  ui_theme?: string;
   constraints?: string;
   current_stage: WorkflowStage;
   status: 'in_progress' | 'completed' | 'archived';

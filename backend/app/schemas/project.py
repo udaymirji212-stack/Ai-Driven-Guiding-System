@@ -10,6 +10,7 @@ class ProjectCreate(BaseModel):
     main_problem: Optional[str] = None
     expected_features: Optional[str] = None
     preferred_tech_stack: str = "React + FastAPI + PostgreSQL"
+    ui_theme: Optional[str] = "obsidian-dark"
     constraints: Optional[str] = None
 
 
@@ -21,6 +22,7 @@ class ProjectUpdate(BaseModel):
     main_problem: Optional[str] = None
     expected_features: Optional[str] = None
     preferred_tech_stack: Optional[str] = None
+    ui_theme: Optional[str] = None
     constraints: Optional[str] = None
     current_stage: Optional[str] = None
     status: Optional[str] = None
@@ -38,6 +40,7 @@ class ProjectResponse(BaseModel):
     main_problem: Optional[str] = None
     expected_features: Optional[str] = None
     preferred_tech_stack: str
+    ui_theme: Optional[str] = "obsidian-dark"
     constraints: Optional[str] = None
     current_stage: str
     status: str

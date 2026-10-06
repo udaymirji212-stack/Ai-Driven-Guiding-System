@@ -95,6 +95,7 @@ def create_project(
         main_problem=payload.main_problem,
         expected_features=payload.expected_features,
         preferred_tech_stack=payload.preferred_tech_stack,
+        ui_theme=payload.ui_theme or "obsidian-dark",
         constraints=payload.constraints,
         current_stage="requirements",
         status="in_progress",

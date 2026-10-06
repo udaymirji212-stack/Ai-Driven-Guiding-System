@@ -10,6 +10,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { CreateProjectPayload } from '../../services/projectApi';
+import { ThemeSelector } from '../common/ThemeSelector';
+import type { UIThemeId } from '../../types/theme';
+import { DEFAULT_THEME_ID } from '../../constants/themes';
 
 interface NewProjectModalProps {
   isOpen: boolean;
@@ -22,6 +25,7 @@ interface ProjectTemplate {
   category: string;
   icon: LucideIcon;
   techStack: string;
+  themeId: UIThemeId;
   idea: string;
   targetUsers: string;
   features: string;
@@ -34,6 +38,7 @@ const TEMPLATES: ProjectTemplate[] = [
     category: 'FinTech',
     icon: Receipt,
     techStack: 'React + FastAPI + PostgreSQL',
+    themeId: 'cyberpunk-neon',
     idea: 'An intelligent personal wealth & SaaS expense tracking platform that automatically categorizes transactions, forecasts monthly cashflows with AI, detects recurring subscription creep, and provides multi-currency investment dashboards.',
     targetUsers: 'Individual investors, freelance professionals, remote contractors, and small business owners.',
     features: 'Automated bank CSV parsing, subscription recurring billing alerts, AI budget forecasting, interactive wealth charts, multi-currency ledger, PDF tax summary export.',
@@ -44,6 +49,7 @@ const TEMPLATES: ProjectTemplate[] = [
     category: 'HealthTech',
     icon: Stethoscope,
     techStack: 'React + FastAPI + PostgreSQL',
+    themeId: 'deep-ocean',
     idea: 'A secure cloud electronic health records and telehealth video consultation system featuring patient intake triage, appointment scheduling, encrypted doctor notes, and prescription management.',
     targetUsers: 'Doctors, clinical nurses, telemedicine patients, and hospital administrators.',
     features: 'Patient registration with medical history, slot-based doctor appointment scheduler, WebRTC consultation room, digital prescription generator, audit logging.',
@@ -54,6 +60,7 @@ const TEMPLATES: ProjectTemplate[] = [
     category: 'AI & Knowledge',
     icon: FileCheck,
     techStack: 'React + FastAPI + PostgreSQL',
+    themeId: 'obsidian-dark',
     idea: 'An enterprise knowledge retrieval and semantic search engine allowing engineering and legal teams to upload PDFs, manuals, and markdown files, query them with natural language, and inspect cited snippet references.',
     targetUsers: 'Legal teams, compliance officers, developers, and corporate research analysts.',
     features: 'Multi-format document ingestion (PDF, DOCX, MD), chunking & vector embedding index, interactive AI chat with source citations, workspace permission scopes.',
@@ -64,6 +71,7 @@ const TEMPLATES: ProjectTemplate[] = [
     category: 'E-Commerce',
     icon: ShoppingCart,
     techStack: 'React + FastAPI + PostgreSQL',
+    themeId: 'sunset-coral',
     idea: 'A modern multi-vendor marketplace engine supporting storefront customization, real-time inventory management, stripe checkout, merchant payout dashboards, and order tracking.',
     targetUsers: 'Independent artisans, boutique merchants, and digital shoppers.',
     features: 'Product catalog with variants and media gallery, vendor store manager, cart & checkout, order status webhook notifications, customer review system.',
@@ -81,6 +89,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   const [targetUsers, setTargetUsers] = useState('');
   const [expectedFeatures, setExpectedFeatures] = useState('');
   const [preferredTechStack, setPreferredTechStack] = useState('React + FastAPI + PostgreSQL');
+  const [selectedTheme, setSelectedTheme] = useState<UIThemeId>(DEFAULT_THEME_ID);
   const [constraints, setConstraints] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTemplateIndex, setSelectedTemplateIndex] = useState<number | null>(null);
@@ -94,6 +103,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
     setTargetUsers(tmpl.targetUsers);
     setExpectedFeatures(tmpl.features);
     setPreferredTechStack(tmpl.techStack);
+    setSelectedTheme(tmpl.themeId);
     setConstraints(tmpl.constraints);
   };
 
@@ -109,6 +119,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
         target_users: targetUsers,
         expected_features: expectedFeatures,
         preferred_tech_stack: preferredTechStack,
+        ui_theme: selectedTheme,
         constraints,
       });
       onClose();
@@ -118,8 +129,8 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-xs font-sans">
-      <div className="relative w-full max-w-4xl rounded-2xl bg-white/95 backdrop-blur-xl p-6 sm:p-8 shadow-[var(--shadow-dashboard)] border border-zinc-200 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm font-sans">
+      <div className="relative w-full max-w-5xl rounded-2xl bg-white/98 backdrop-blur-xl p-6 sm:p-8 shadow-[var(--shadow-dashboard)] border border-zinc-200 max-h-[92vh] overflow-y-auto">
         {/* Close Button */}
         <button
           type="button"
@@ -131,7 +142,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
 
         {/* Header */}
         <div className="flex items-center space-x-3 mb-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-900 text-white shadow-xs">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 text-white shadow-xs">
             <Sparkles className="h-5 w-5 text-indigo-400" />
           </div>
           <div>
@@ -139,15 +150,15 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               Create New Software Project
             </h2>
             <p className="text-xs text-zinc-500 font-sans">
-              Describe your software concept or choose a quick starter template.
+              Describe your software concept, select UI theme styling, or pick an instant starter template.
             </p>
           </div>
         </div>
 
         {/* Template Quick Selection */}
         <div className="mb-6">
-          <label className="block text-xs font-medium text-zinc-500 uppercase tracking-wider mb-2.5">
-            Instant Starter Templates (Click to Auto-Fill)
+          <label className="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-2.5">
+            Instant Starter Templates (Click to Auto-Fill & Pre-Select Theme)
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {TEMPLATES.map((t, idx) => {
@@ -160,7 +171,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                   onClick={() => handleApplyTemplate(t, idx)}
                   className={`p-3.5 rounded-xl text-left border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm'
+                      ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm ring-2 ring-indigo-500/30'
                       : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50'
                   }`}
                 >
@@ -172,7 +183,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                     >
                       <Icon className="h-4 w-4" />
                     </div>
-                    {isSelected && <Check className="h-4 w-4 text-indigo-400" />}
+                    {isSelected && <Check className="h-4 w-4 text-indigo-400 stroke-[3]" />}
                   </div>
                   <div className="font-medium text-xs line-clamp-1">{t.name}</div>
                   <div
@@ -189,7 +200,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
         </div>
 
         {/* Project Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-zinc-800 mb-1.5">
@@ -237,7 +248,16 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Theme Selector Section */}
+          <div className="pt-2 border-t border-zinc-100">
+            <ThemeSelector
+              selectedThemeId={selectedTheme}
+              onSelectTheme={(id) => setSelectedTheme(id)}
+              showPreview={true}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-zinc-100">
             <div>
               <label className="block text-sm font-medium text-zinc-800 mb-1.5">
                 Target User Personas

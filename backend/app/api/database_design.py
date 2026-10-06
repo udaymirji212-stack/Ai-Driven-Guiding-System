@@ -43,6 +43,9 @@ async def generate_project_database_and_api(
         project_name=project.name,
         idea=project.business_idea,
         req_data=req_dict,
+        target_users=project.target_users or "",
+        problem=project.main_problem or "",
+        features=project.expected_features or "",
     )
 
     db_data = result["database"]

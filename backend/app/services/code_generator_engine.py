@@ -11,13 +11,20 @@ class CodeGeneratorEngine:
         cls,
         project_name: str,
         idea: str,
+        target_users: str = "",
+        problem: str = "",
+        features: str = "",
         tech_stack: str = "",
         requirements: Dict[str, Any] = None,
+        theme: str = "obsidian-dark",
     ) -> List[Dict[str, Any]]:
         clean_name = re.sub(r'[^a-zA-Z0-9_]', '_', project_name.lower().strip())
         profile = DomainAnalyzer.analyze_project(
             project_name=project_name,
             idea=idea,
+            target_users=target_users,
+            problem=problem,
+            features=features,
             stack=tech_stack,
         )
 
@@ -1010,6 +1017,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
             secondary_entity=secondary_entity,
             features=profile.get("features", []),
             requirements=requirements,
+            theme=theme,
         )
 
         files.append({
@@ -1019,6 +1027,22 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
             "language": "typescript",
             "file_type": "frontend",
             "content": frontend_app_tsx,
+        })
+
+        # Theme metadata JSON file
+        theme_json = f'''{{
+  "theme_id": "{theme}",
+  "project_name": "{project_name}",
+  "domain": "{domain}",
+  "generated_at": "auto"
+}}'''
+        files.append({
+            "path": "frontend/src/theme.json",
+            "filename": "theme.json",
+            "extension": "json",
+            "language": "json",
+            "file_type": "frontend",
+            "content": theme_json,
         })
 
         # ---------------------------------------------------------
@@ -1381,6 +1405,9 @@ export default defineConfig({
 echo "===================================================="
 echo "🚀 Launching {project_name} in VS Code"
 echo "===================================================="
+
+# 0. Clean up any existing processes on ports 8000 & 5173
+lsof -ti:8000,5173 | xargs kill -9 2>/dev/null || true
 
 # 1. Start Backend
 echo "📦 Setting up Python backend virtual environment..."

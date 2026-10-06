@@ -10,13 +10,20 @@ class DomainAnalyzer:
     """
 
     DOMAINS = {
-        "fintech": ["fintech", "finance", "wealth", "expense", "budget", "invoice", "payment", "bank", "crypto", "trading", "investment", "tax", "billing", "wallet", "ledger", "cashflow", "payroll", "treasury"],
+        "hostel_management": ["hostel", "dormitory", "dorm", "paying guest", "pg accommodation", "student housing", "room allocation", "warden", "mess dues", "boarding house", "hostel management", "bed allocation", "resident student", "curfew"],
+        "gym_fitness": ["gym", "fitness", "workout", "trainer", "bodybuilding", "exercise", "crossfit", "yoga", "gym management", "fitness center"],
+        "restaurant_pos": ["restaurant", "cafe", "food delivery", "dining", "menu item", "waiter", "kitchen order", "table booking", "pos system", "bistro", "food pos"],
+        "hotel_hospitality": ["hotel", "resort", "motel", "hospitality", "guest check-in", "booking reservation", "room service", "concierge desk"],
+        "inventory_warehouse": ["inventory", "warehouse", "stock level", "sku", "reorder threshold", "supplier", "purchase order", "storage bin", "stockroom"],
+        "hr_payroll": ["human resources", "employee directory", "payroll", "salary slip", "leave management", "recruitment", "interview pipeline", "onboarding", "performance review", "staff attendance"],
+        "library_management": ["library", "book catalog", "isbn", "borrowing", "circulation", "librarian", "due date", "overdue fine", "bookshelf"],
+        "fintech": ["fintech", "finance", "wealth", "expense", "budget", "invoice", "payment", "bank", "crypto", "trading", "investment", "tax", "billing", "wallet", "ledger", "cashflow", "treasury"],
         "healthtech": ["health", "healthtech", "doctor", "patient", "clinic", "hospital", "telehealth", "ehr", "emr", "prescription", "triage", "therapy", "clinical", "pharmacy", "vitals", "medical", "physician"],
-        "ecommerce": ["ecommerce", "e-commerce", "shop", "store", "product catalog", "shopping cart", "cart", "inventory", "marketplace", "checkout", "retail", "vendor", "storefront"],
+        "ecommerce": ["ecommerce", "e-commerce", "shop", "store", "product catalog", "shopping cart", "cart", "marketplace", "checkout", "retail", "vendor", "storefront"],
         "ai_knowledge": ["rag", "llm", "vector", "embedding", "semantic search", "knowledge base", "neural", "citations", "document lake", "chunking"],
         "devops_saas": ["devops", "kubernetes", "cluster", "observability", "ci/cd", "uptime", "microservice", "infrastructure", "server monitoring", "telemetry"],
-        "edtech": ["education", "edtech", "course", "student", "teacher", "quiz", "lesson", "school", "lms", "learning management", "gradebook", "academy", "curriculum"],
-        "logistics": ["logistics", "fleet", "freight", "dispatch", "shipment", "cargo", "warehouse distribution", "supply chain", "trucking"],
+        "edtech": ["education", "edtech", "course", "teacher", "quiz", "lesson", "school", "lms", "learning management", "gradebook", "academy", "curriculum", "online lecture"],
+        "logistics": ["logistics", "fleet", "freight", "dispatch", "shipment", "cargo", "warehouse distribution", "supply chain", "trucking", "vehicle tracking"],
         "realestate": ["real estate", "property", "tenant", "landlord", "rent", "lease", "apartment", "listing", "mortgage", "realtor", "housing"],
         "social_crm": ["crm", "lead", "contact directory", "deal pipeline", "sales pipeline", "sales forecasting", "pipeline management"]
     }
@@ -49,7 +56,21 @@ class DomainAnalyzer:
         # Extract custom feature keywords
         user_features = [f.strip() for f in re.split(r'[,;\n]+', features) if f.strip() and len(f.strip()) > 3]
 
-        if domain == "fintech":
+        if domain == "hostel_management":
+            return cls._build_hostel_profile(project_name, idea, target_users, problem, user_features, stack)
+        elif domain == "gym_fitness":
+            return cls._build_gym_profile(project_name, idea, target_users, problem, user_features, stack)
+        elif domain == "restaurant_pos":
+            return cls._build_restaurant_profile(project_name, idea, target_users, problem, user_features, stack)
+        elif domain == "hotel_hospitality":
+            return cls._build_hotel_profile(project_name, idea, target_users, problem, user_features, stack)
+        elif domain == "inventory_warehouse":
+            return cls._build_inventory_profile(project_name, idea, target_users, problem, user_features, stack)
+        elif domain == "hr_payroll":
+            return cls._build_hr_profile(project_name, idea, target_users, problem, user_features, stack)
+        elif domain == "library_management":
+            return cls._build_library_profile(project_name, idea, target_users, problem, user_features, stack)
+        elif domain == "fintech":
             return cls._build_fintech_profile(project_name, idea, target_users, problem, user_features, stack)
         elif domain == "healthtech":
             return cls._build_healthtech_profile(project_name, idea, target_users, problem, user_features, stack)
@@ -1369,3 +1390,207 @@ CREATE INDEX idx_{table_main}_status ON {table_main}(status);
             "primary_entity": domain_entity,
             "secondary_entity": secondary_name
         }
+
+    # -------------------------------------------------------------------------
+    # HOSTEL & STUDENT HOUSING PROFILE
+    # -------------------------------------------------------------------------
+    @classmethod
+    def _build_hostel_profile(cls, name: str, idea: str, users: str, prob: str, feats: List[str], stack: str) -> Dict[str, Any]:
+        sanitized_name = name.strip() or "Hostel Matrix"
+
+        entities = [
+            {
+                "name": "Student",
+                "table_name": "students",
+                "description": "Student resident directory with room allocations, contact details, and admission status",
+                "fields": [
+                    {"name": "id", "type": "UUID", "is_primary": True, "is_nullable": False, "is_unique": True, "default": "gen_random_uuid()", "description": "Student unique ID"},
+                    {"name": "name", "type": "VARCHAR(150)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": None, "description": "Full legal name"},
+                    {"name": "roll_no", "type": "VARCHAR(50)", "is_primary": False, "is_nullable": False, "is_unique": True, "default": None, "description": "Roll or College ID"},
+                    {"name": "room_no", "type": "VARCHAR(20)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": None, "description": "Allocated room number"},
+                    {"name": "bed_no", "type": "VARCHAR(20)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "'Bed A'", "description": "Bed slot identifier"},
+                    {"name": "phone", "type": "VARCHAR(20)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": None, "description": "Student phone number"},
+                    {"name": "guardian_phone", "type": "VARCHAR(20)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": None, "description": "Emergency guardian phone"},
+                    {"name": "course", "type": "VARCHAR(100)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "'General'", "description": "Degree program"},
+                    {"name": "admission_date", "type": "DATE", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "CURRENT_DATE", "description": "Hostel check-in date"},
+                    {"name": "status", "type": "VARCHAR(30)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "'Active'", "description": "Active, On Leave, Checked Out"}
+                ],
+                "indexes": ["idx_students_roll_no", "idx_students_room_no", "idx_students_status"],
+                "relations": [{"target_entity": "AttendanceRecord", "type": "one-to-many", "foreign_key": "student_id", "on_delete": "CASCADE"}]
+            },
+            {
+                "name": "Room",
+                "table_name": "rooms",
+                "description": "Hostel room specifications, floor locations, and bed occupancy counts",
+                "fields": [
+                    {"name": "id", "type": "UUID", "is_primary": True, "is_nullable": False, "is_unique": True, "default": "gen_random_uuid()", "description": "Room ID"},
+                    {"name": "room_number", "type": "VARCHAR(20)", "is_primary": False, "is_nullable": False, "is_unique": True, "default": None, "description": "Room identifier code"},
+                    {"name": "floor", "type": "VARCHAR(20)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "'Floor 1'", "description": "Hostel floor level"},
+                    {"name": "type", "type": "VARCHAR(50)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "'Double Non-AC'", "description": "Single AC, Double Non-AC, Triple, Quad"},
+                    {"name": "total_beds", "type": "INTEGER", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "2", "description": "Total bed capacity"},
+                    {"name": "occupied_beds", "type": "INTEGER", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "0", "description": "Currently filled beds"},
+                    {"name": "monthly_rent", "type": "NUMERIC(10,2)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "4500.00", "description": "Monthly rent per bed"},
+                    {"name": "amenities_json", "type": "JSONB", "is_primary": False, "is_nullable": True, "is_unique": False, "default": "'[]'", "description": "Amenities list"}
+                ],
+                "indexes": ["idx_rooms_number", "idx_rooms_floor"],
+                "relations": []
+            },
+            {
+                "name": "AttendanceRecord",
+                "table_name": "attendance_records",
+                "description": "Daily morning and night biometric or roll-call attendance logs",
+                "fields": [
+                    {"name": "id", "type": "UUID", "is_primary": True, "is_nullable": False, "is_unique": True, "default": "gen_random_uuid()", "description": "Attendance ID"},
+                    {"name": "student_id", "type": "UUID", "is_primary": False, "is_nullable": False, "is_unique": False, "default": None, "description": "Foreign key to Student"},
+                    {"name": "date", "type": "DATE", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "CURRENT_DATE", "description": "Attendance log date"},
+                    {"name": "morning_status", "type": "VARCHAR(20)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "'Present'", "description": "Present, Absent, Late, Permitted"},
+                    {"name": "night_status", "type": "VARCHAR(20)", "is_primary": False, "is_nullable": False, "is_unique": False, "default": "'Present'", "description": "Present, Absent, Leave"},
+                    {"name": "remarks", "type": "TEXT", "is_primary": False, "is_nullable": True, "is_unique": False, "default": None, "description": "Warden remarks or gate pass reference"}
+                ],
+                "indexes": ["idx_att_student_date"],
+                "relations": [{"target_entity": "Student", "type": "many-to-one", "foreign_key": "student_id", "on_delete": "CASCADE"}]
+            }
+        ]
+
+        endpoints = [
+            {"tag": "Authentication", "method": "POST", "path": "/api/auth/login", "summary": "Warden/Admin authentication", "auth_required": False, "required_role": "public", "request_body_schema": {"email": "string", "password": "string"}, "response_success_schema": {"access_token": "string"}},
+            {"tag": "Students", "method": "GET", "path": "/api/students", "summary": "List student residents with room/status filter", "auth_required": True, "required_role": "authenticated", "response_success_schema": [{"id": "uuid", "name": "string", "roll_no": "string", "room_no": "string", "status": "string"}]},
+            {"tag": "Students", "method": "POST", "path": "/api/students", "summary": "Register and admit new student to hostel", "auth_required": True, "required_role": "authenticated", "request_body_schema": {"name": "string", "roll_no": "string", "room_no": "string", "bed_no": "string", "phone": "string", "guardian_phone": "string", "course": "string"}, "response_success_schema": {"id": "uuid", "name": "string", "status": "string"}},
+            {"tag": "Attendance", "method": "GET", "path": "/api/attendance", "summary": "Query daily student roll-call & curfew checks", "auth_required": True, "required_role": "authenticated", "response_success_schema": [{"id": "uuid", "student_id": "uuid", "date": "string", "morning_status": "string", "night_status": "string"}]},
+            {"tag": "Attendance", "method": "POST", "path": "/api/attendance", "summary": "Mark student morning/night attendance", "auth_required": True, "required_role": "authenticated", "request_body_schema": {"student_id": "uuid", "morning_status": "string", "night_status": "string"}, "response_success_schema": {"id": "uuid", "status": "string"}},
+            {"tag": "Rooms", "method": "GET", "path": "/api/rooms", "summary": "List rooms and check bed availability", "auth_required": True, "required_role": "authenticated", "response_success_schema": [{"id": "uuid", "room_number": "string", "floor": "string", "occupied_beds": "integer", "total_beds": "integer"}]},
+            {"tag": "Rooms", "method": "POST", "path": "/api/rooms", "summary": "Add new room or update capacity", "auth_required": True, "required_role": "authenticated", "request_body_schema": {"room_number": "string", "floor": "string", "type": "string", "total_beds": "integer", "monthly_rent": "number"}, "response_success_schema": {"id": "uuid", "room_number": "string"}}
+        ]
+
+        components = [
+            {"id": "comp-frontend", "name": "Hostel Warden & Student Portal", "type": "Frontend", "layer": "Presentation", "tech": "React 18 + TypeScript + Tailwind", "responsibilities": ["Student registration & resident roster", "Daily morning/night attendance roll-call", "Room & bed allocation matrix", "Fee & dues ledger with CSV export"], "data_flow_in": ["User form submissions", "API JSON feeds"], "data_flow_out": ["JWT Authenticated REST queries"]},
+            {"id": "comp-gateway", "name": "Hostel Management API Gateway", "type": "Gateway", "layer": "Security & Ingress", "tech": "FastAPI + Pydantic v2", "responsibilities": ["Role-based warden authentication", "Room capacity constraint validation", "Student profile serialization"], "data_flow_in": ["REST HTTP/S requests"], "data_flow_out": ["SQLAlchemy DB queries"]},
+            {"id": "comp-attendance-service", "name": "Biometric & Attendance Engine", "type": "Backend", "layer": "Application Core", "tech": "FastAPI + Async Worker", "responsibilities": ["Daily curfew tracking & late alert dispatch", "Gate pass verification", "Monthly attendance rate calculation"], "data_flow_in": ["Attendance events"], "data_flow_out": ["Attendance audit logs"]},
+            {"id": "comp-db", "name": "PostgreSQL Relational Storage", "type": "Database", "layer": "Persistence", "tech": "PostgreSQL 16", "responsibilities": ["Student records & room mappings", "Attendance history and fee audit trails", "ACID bed occupancy constraints"], "data_flow_in": ["SQL Queries"], "data_flow_out": ["Recordsets"]}
+        ]
+
+        nodes = [
+            {"id": "node-client", "type": "customNode", "position": {"x": 40, "y": 80}, "data": {"label": "Warden & Resident Portal", "category": "Frontend", "tech": "React + TypeScript", "description": "Student roster, attendance & room allocation"}},
+            {"id": "node-gateway", "type": "customNode", "position": {"x": 340, "y": 180}, "data": {"label": "Hostel API Gateway", "category": "Gateway", "tech": "FastAPI + Pydantic", "description": "JWT authentication & input validation"}},
+            {"id": "node-core", "type": "customNode", "position": {"x": 640, "y": 80}, "data": {"label": "Hostel Operations Core", "category": "Backend", "tech": "FastAPI + SQLAlchemy", "description": "Room allocations & fee ledger management"}},
+            {"id": "node-db", "type": "customNode", "position": {"x": 960, "y": 80}, "data": {"label": "PostgreSQL Store", "category": "Database", "tech": "PostgreSQL 16", "description": "Student profiles, rooms & attendance logs"}}
+        ]
+
+        edges = [
+            {"id": "e-1", "source": "node-client", "target": "node-gateway", "label": "HTTPS / JSON (JWT)", "animated": True},
+            {"id": "e-2", "source": "node-gateway", "target": "node-core", "label": "Internal API", "animated": True},
+            {"id": "e-3", "source": "node-core", "target": "node-db", "label": "SQLAlchemy ORM", "animated": True}
+        ]
+
+        data_flows = [
+            {"from_component": "Hostel Warden & Student Portal", "to_component": "Hostel Management API Gateway", "protocol": "HTTPS / JSON", "payload": "JWT Bearer, Student Admission DTO", "description": "Warden commands"},
+            {"from_component": "Hostel Operations Core", "to_component": "PostgreSQL Relational Storage", "protocol": "PostgreSQL Wire", "payload": "SQL Statements", "description": "Student & bed state persistence"}
+        ]
+
+        spatial_3d_nodes = [
+            {"id": "3d-client", "label": "Resident Portal", "category": "Frontend", "position": [-4.0, 1.0, 0], "color": "#10B981"},
+            {"id": "3d-gateway", "label": "API Gateway", "category": "Gateway", "position": [-1.5, 0, 0], "color": "#6366F1"},
+            {"id": "3d-core", "label": "Hostel Core", "category": "Backend", "position": [1.0, 1.0, 0], "color": "#84CC16"},
+            {"id": "3d-db", "label": "PostgreSQL Store", "category": "Database", "position": [3.8, 1.0, 0], "color": "#EC4899"}
+        ]
+
+        sql_ddl = """-- Auto-Generated PostgreSQL Schema for Hostel Management System
+CREATE TABLE students (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(150) NOT NULL,
+    roll_no VARCHAR(50) UNIQUE NOT NULL,
+    room_no VARCHAR(20) NOT NULL,
+    bed_no VARCHAR(20) DEFAULT 'Bed A',
+    phone VARCHAR(20),
+    guardian_phone VARCHAR(20),
+    course VARCHAR(100),
+    admission_date DATE DEFAULT CURRENT_DATE,
+    status VARCHAR(30) DEFAULT 'Active'
+);
+
+CREATE TABLE rooms (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_number VARCHAR(20) UNIQUE NOT NULL,
+    floor VARCHAR(20) DEFAULT 'Floor 1',
+    type VARCHAR(50) DEFAULT 'Double Non-AC',
+    total_beds INTEGER DEFAULT 2,
+    occupied_beds INTEGER DEFAULT 0,
+    monthly_rent NUMERIC(10,2) DEFAULT 4500.00
+);
+
+CREATE TABLE attendance_records (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    date DATE DEFAULT CURRENT_DATE,
+    morning_status VARCHAR(20) DEFAULT 'Present',
+    night_status VARCHAR(20) DEFAULT 'Present',
+    remarks TEXT
+);
+"""
+
+        functional_reqs = [
+            {"id": "FR-01", "title": "Student Admission & Resident Roster Management", "description": "Register student personal details, roll number, course, room allocation, bed number, and emergency guardian contact.", "priority": "High", "category": "Student Management"},
+            {"id": "FR-02", "title": "Daily Morning Roll-Call & Night Curfew Attendance", "description": "Log real-time attendance status (Present, Absent, Late, On Leave) with 1-click status toggling and gate pass tracking.", "priority": "High", "category": "Attendance"},
+            {"id": "FR-03", "title": "Room & Bed Allocation Matrix with Capacity Limits", "description": "Manage floor layout, room types (Single AC, Double, Triple), total capacity, and real-time bed occupancy meter.", "priority": "High", "category": "Room Allocation"},
+            {"id": "FR-04", "title": "Hostel Staff & Wardens Shift Roster", "description": "Maintain administrative wardens, security supervisors, and housekeeping staff shift hours and duty assignments.", "priority": "Medium", "category": "Staff Operations"},
+            {"id": "FR-05", "title": "Fee & Mess Bills Ledger with Instant Receipts", "description": "Track monthly room rent, mess dues, payment methods (UPI, NetBanking, Cash), and overdue penalty calculations.", "priority": "High", "category": "Fee Ledger"},
+            {"id": "FR-06", "title": "Maintenance & Complaint Ticket Desk", "description": "File electrical, plumbing, carpentry, and Wi-Fi repair tickets with priority triage and resolution tracking.", "priority": "Medium", "category": "Maintenance"}
+        ]
+
+        return {
+            "domain": "hostel_management",
+            "entities": entities,
+            "endpoints": endpoints,
+            "components": components,
+            "nodes": nodes,
+            "edges": edges,
+            "data_flows": data_flows,
+            "spatial_3d_nodes": spatial_3d_nodes,
+            "sql_ddl": sql_ddl,
+            "functional_requirements": functional_reqs,
+            "primary_entity": "Student",
+            "secondary_entity": "AttendanceRecord"
+        }
+
+    # -------------------------------------------------------------------------
+    # GYM & FITNESS PROFILE
+    # -------------------------------------------------------------------------
+    @classmethod
+    def _build_gym_profile(cls, name: str, idea: str, users: str, prob: str, feats: List[str], stack: str) -> Dict[str, Any]:
+        return cls._build_enterprise_profile(name, idea, users, prob, feats, stack, "Member", "WorkoutPlan", "gym_fitness")
+
+    # -------------------------------------------------------------------------
+    # RESTAURANT & POS PROFILE
+    # -------------------------------------------------------------------------
+    @classmethod
+    def _build_restaurant_profile(cls, name: str, idea: str, users: str, prob: str, feats: List[str], stack: str) -> Dict[str, Any]:
+        return cls._build_enterprise_profile(name, idea, users, prob, feats, stack, "TableOrder", "MenuItem", "restaurant_pos")
+
+    # -------------------------------------------------------------------------
+    # HOTEL & HOSPITALITY PROFILE
+    # -------------------------------------------------------------------------
+    @classmethod
+    def _build_hotel_profile(cls, name: str, idea: str, users: str, prob: str, feats: List[str], stack: str) -> Dict[str, Any]:
+        return cls._build_enterprise_profile(name, idea, users, prob, feats, stack, "Reservation", "RoomService", "hotel_hospitality")
+
+    # -------------------------------------------------------------------------
+    # INVENTORY & WAREHOUSE PROFILE
+    # -------------------------------------------------------------------------
+    @classmethod
+    def _build_inventory_profile(cls, name: str, idea: str, users: str, prob: str, feats: List[str], stack: str) -> Dict[str, Any]:
+        return cls._build_enterprise_profile(name, idea, users, prob, feats, stack, "StockItem", "PurchaseOrder", "inventory_warehouse")
+
+    # -------------------------------------------------------------------------
+    # HR & PAYROLL PROFILE
+    # -------------------------------------------------------------------------
+    @classmethod
+    def _build_hr_profile(cls, name: str, idea: str, users: str, prob: str, feats: List[str], stack: str) -> Dict[str, Any]:
+        return cls._build_enterprise_profile(name, idea, users, prob, feats, stack, "Employee", "LeaveRequest", "hr_payroll")
+
+    # -------------------------------------------------------------------------
+    # LIBRARY MANAGEMENT PROFILE
+    # -------------------------------------------------------------------------
+    @classmethod
+    def _build_library_profile(cls, name: str, idea: str, users: str, prob: str, feats: List[str], stack: str) -> Dict[str, Any]:
+        return cls._build_enterprise_profile(name, idea, users, prob, feats, stack, "Book", "BorrowRecord", "library_management")
+

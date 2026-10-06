@@ -9,6 +9,7 @@ import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
 import { NewProjectModal } from '../components/dashboard/NewProjectModal';
+import { getThemeById } from '../constants/themes';
 import {
   PlusCircle,
   Search,
@@ -263,7 +264,19 @@ export const DashboardPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-sans">
+                <div className="pt-2 flex flex-wrap items-center gap-2 text-[11px] font-sans">
+                  {(() => {
+                    const theme = getThemeById(proj.ui_theme);
+                    return (
+                      <span className="bg-zinc-50 px-2.5 py-1 rounded-full border border-zinc-200 text-zinc-700 flex items-center gap-1.5 font-medium">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0"
+                          style={{ backgroundColor: theme.palette.primary }}
+                        />
+                        <span>{theme.name}</span>
+                      </span>
+                    );
+                  })()}
                   <span className="bg-zinc-50 px-2.5 py-1 rounded-full border border-zinc-200 text-zinc-700">
                     {proj.preferred_tech_stack}
                   </span>

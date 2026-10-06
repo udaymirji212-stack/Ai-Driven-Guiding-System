@@ -30,8 +30,12 @@ def trigger_code_generation(
     generated_items = CodeGeneratorEngine.generate_full_project(
         project_name=project.name,
         idea=project.business_idea,
+        target_users=project.target_users or "",
+        problem=project.main_problem or "",
+        features=project.expected_features or "",
         tech_stack=project.preferred_tech_stack,
         requirements=req_dict,
+        theme=project.ui_theme or "obsidian-dark",
     )
 
     results = []

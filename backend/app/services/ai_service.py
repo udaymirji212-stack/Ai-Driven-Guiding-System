@@ -277,10 +277,21 @@ Preferred Tech Stack: {stack}
             "full_markdown": full_md,
         }
 
-    async def generate_architecture(self, project_name: str, idea: str, tech_stack: str = "") -> Dict[str, Any]:
+    async def generate_architecture(
+        self,
+        project_name: str,
+        idea: str,
+        tech_stack: str = "",
+        target_users: str = "",
+        problem: str = "",
+        features: str = "",
+    ) -> Dict[str, Any]:
         profile = DomainAnalyzer.analyze_project(
             project_name=project_name,
             idea=idea,
+            target_users=target_users,
+            problem=problem,
+            features=features,
             stack=tech_stack,
         )
 
@@ -294,10 +305,21 @@ Preferred Tech Stack: {stack}
             "spatial_3d_nodes": profile["spatial_3d_nodes"],
         }
 
-    async def generate_database_and_api(self, project_name: str, idea: str, req_data: Dict[str, Any]) -> Dict[str, Any]:
+    async def generate_database_and_api(
+        self,
+        project_name: str,
+        idea: str,
+        req_data: Dict[str, Any] = None,
+        target_users: str = "",
+        problem: str = "",
+        features: str = "",
+    ) -> Dict[str, Any]:
         profile = DomainAnalyzer.analyze_project(
             project_name=project_name,
             idea=idea,
+            target_users=target_users,
+            problem=problem,
+            features=features,
         )
 
         # Include basic users table if not already present

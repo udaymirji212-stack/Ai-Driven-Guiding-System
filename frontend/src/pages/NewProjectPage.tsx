@@ -9,6 +9,9 @@ import { workflowApi } from '../services/workflowApi';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
+import { ThemeSelector } from '../components/common/ThemeSelector';
+import type { UIThemeId } from '../types/theme';
+import { DEFAULT_THEME_ID } from '../constants/themes';
 import {
   Sparkles,
   ArrowLeft,
@@ -40,6 +43,7 @@ const TECH_STACK_OPTIONS = [
 export const NewProjectPage: React.FC = () => {
   const navigate = useNavigate();
   const [selectedStack, setSelectedStack] = useState('React + FastAPI + PostgreSQL');
+  const [selectedTheme, setSelectedTheme] = useState<UIThemeId>(DEFAULT_THEME_ID);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
@@ -65,6 +69,7 @@ export const NewProjectPage: React.FC = () => {
       const project = await projectApi.create({
         ...values,
         preferred_tech_stack: selectedStack,
+        ui_theme: selectedTheme,
       });
       // Trigger requirement generation automatically
       await workflowApi.generateRequirements(project.id);
@@ -108,7 +113,7 @@ export const NewProjectPage: React.FC = () => {
           Initialize New Software Project
         </h1>
         <p className="text-sm text-zinc-500 font-sans">
-          Provide your business concept, core problem, target audience, and architectural preferences.
+          Provide your business concept, core problem, target audience, UI theme styling, and architectural preferences.
         </p>
       </div>
 
@@ -192,8 +197,17 @@ export const NewProjectPage: React.FC = () => {
             />
           </div>
 
-          {/* 5. Preferred Tech Stack */}
-          <div className="space-y-2">
+          {/* 5. UI Theme Selection */}
+          <div className="pt-2 border-t border-zinc-100">
+            <ThemeSelector
+              selectedThemeId={selectedTheme}
+              onSelectTheme={(id) => setSelectedTheme(id)}
+              showPreview={true}
+            />
+          </div>
+
+          {/* 6. Preferred Tech Stack */}
+          <div className="space-y-2 pt-2 border-t border-zinc-100">
             <label className="block text-sm font-medium text-zinc-800">
               Preferred Technology Stack
             </label>
@@ -219,7 +233,7 @@ export const NewProjectPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 6. Constraints */}
+          {/* 7. Constraints */}
           <div className="space-y-1.5">
             <label className="block text-sm font-medium text-zinc-800">
               Technical or Operational Constraints (Optional)
@@ -247,7 +261,7 @@ export const NewProjectPage: React.FC = () => {
             isLoading={createMutation.isPending}
             icon={<Sparkles className="w-4 h-4" />}
           >
-            {createMutation.isPending ? 'Analyzing Requirements...' : 'Analyze Requirements & Start'}
+            {createMutation.isPending ? 'Analyzing Requirements & Theme...' : 'Analyze Requirements & Start'}
           </Button>
         </div>
       </form>

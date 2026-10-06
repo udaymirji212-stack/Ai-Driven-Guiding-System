@@ -21,6 +21,7 @@ class Project(Base):
     main_problem = Column(Text, nullable=True)
     expected_features = Column(Text, nullable=True)
     preferred_tech_stack = Column(String(255), default="React + FastAPI + PostgreSQL")
+    ui_theme = Column(String(100), default="obsidian-dark")
     constraints = Column(Text, nullable=True)
 
     # Status & Workflow Stage
