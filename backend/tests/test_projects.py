@@ -111,3 +111,47 @@ def test_complete_project_lifecycle(client):
     stats = stats_res.json()
     assert stats["total_projects"] >= 1
     assert stats["total_generated_files"] >= 10
+
+
+def test_project_created_with_custom_theme(client):
+    # 1. Register User
+    reg_payload = {
+        "full_name": "Theme Tester",
+        "email": "themetest@example.com",
+        "password": "SecurePassword123!",
+        "confirm_password": "SecurePassword123!",
+    }
+    reg_res = client.post("/api/auth/register", json=reg_payload)
+    token = reg_res.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # 2. Create Project choosing a custom theme (sunset-coral)
+    proj_payload = {
+        "name": "Coral Sunset Store",
+        "business_idea": "Boutique artisan eCommerce platform with dynamic catalog",
+        "target_users": "Artisans and boutique shoppers",
+        "preferred_tech_stack": "React + FastAPI + PostgreSQL",
+        "ui_theme": "sunset-coral",
+    }
+    create_res = client.post("/api/projects", json=proj_payload, headers=headers)
+    assert create_res.status_code == 201
+    project = create_res.json()
+    assert project["ui_theme"] == "sunset-coral"
+    proj_id = project["id"]
+
+    # 3. Generate Code and verify files reflect sunset-coral
+    code_res = client.post(f"/api/projects/{proj_id}/code-generation/generate", json={"force_regenerate": True}, headers=headers)
+    assert code_res.status_code == 200
+    files = code_res.json()
+
+    theme_file = next(f for f in files if f["path"] == "frontend/src/theme.json")
+    assert '"theme_id": "sunset-coral"' in theme_file["content"]
+    assert '"Sunset Horizon & Amber"' in theme_file["content"]
+
+    app_file = next(f for f in files if f["path"] == "frontend/src/App.tsx")
+    assert "Sunset Horizon & Amber" in app_file["content"]
+
+    css_file = next(f for f in files if f["path"] == "frontend/src/index.css")
+    assert '--theme-id: "sunset-coral"' in css_file["content"]
+    assert "--color-primary: #F43F5E" in css_file["content"]
+

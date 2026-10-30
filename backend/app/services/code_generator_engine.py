@@ -1030,8 +1030,28 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
         })
 
         # Theme metadata JSON file
+        palette = FrontendUISynthesizer.get_theme_palette(theme)
         theme_json = f'''{{
   "theme_id": "{theme}",
+  "theme_name": "{palette.get('name', 'Custom Theme')}",
+  "mode": "{palette.get('mode', 'dark')}",
+  "font": "{palette.get('font', 'font-sans')}",
+  "palette": {{
+    "primary": "{palette.get('primary', '#6366F1')}",
+    "secondary": "{palette.get('secondary', '#8B5CF6')}",
+    "accent": "{palette.get('accent', '#06B6D4')}",
+    "background": "{palette.get('background', '#090D16')}",
+    "surface": "{palette.get('surface', '#111827')}",
+    "cardBg": "{palette.get('cardBg', '#1E293B')}",
+    "text": "{palette.get('text', '#F9FAFB')}",
+    "textMuted": "{palette.get('textMuted', '#9CA3AF')}",
+    "border": "{palette.get('border', '#374151')}",
+    "glow": "{palette.get('glow', 'rgba(99, 102, 241, 0.35)')}",
+    "buttonBg": "{palette.get('buttonBg', '#6366F1')}",
+    "buttonText": "{palette.get('buttonText', '#FFFFFF')}",
+    "badgeBg": "{palette.get('badgeBg', 'rgba(99, 102, 241, 0.2)')}",
+    "badgeText": "{palette.get('badgeText', '#A5B4FC')}"
+  }},
   "project_name": "{project_name}",
   "domain": "{domain}",
   "generated_at": "auto"
@@ -1236,6 +1256,7 @@ services:
         })
 
         # 18. Frontend: index.html
+        font_family_css = "'JetBrains Mono', monospace" if palette.get('font') == 'font-mono' else "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
         files.append({
             "path": "frontend/index.html",
             "filename": "index.html",
@@ -1251,7 +1272,7 @@ services:
     <title>{project_name}</title>
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased font-sans">
+  <body class="antialiased {palette.get('font', 'font-sans')}" style="background-color: {palette.get('background', '#090D16')}; color: {palette.get('text', '#F9FAFB')};">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
@@ -1286,15 +1307,36 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             "extension": "css",
             "language": "css",
             "file_type": "frontend",
-            "content": '''@tailwind base;
+            "content": f'''@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
+:root {{
+  --theme-id: "{theme}";
+  --theme-name: "{palette.get('name', 'Custom Theme')}";
+  --color-primary: {palette.get('primary', '#6366F1')};
+  --color-secondary: {palette.get('secondary', '#8B5CF6')};
+  --color-accent: {palette.get('accent', '#06B6D4')};
+  --color-background: {palette.get('background', '#090D16')};
+  --color-surface: {palette.get('surface', '#111827')};
+  --color-card-bg: {palette.get('cardBg', '#1E293B')};
+  --color-text: {palette.get('text', '#F9FAFB')};
+  --color-text-muted: {palette.get('textMuted', '#9CA3AF')};
+  --color-border: {palette.get('border', '#374151')};
+  --color-glow: {palette.get('glow', 'rgba(99, 102, 241, 0.35)')};
+  --color-button-bg: {palette.get('buttonBg', '#6366F1')};
+  --color-button-text: {palette.get('buttonText', '#FFFFFF')};
+  --color-badge-bg: {palette.get('badgeBg', 'rgba(99, 102, 241, 0.2)')};
+  --color-badge-text: {palette.get('badgeText', '#A5B4FC')};
+}}
+
+body {{
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: {palette.get('background', '#090D16')};
+  color: {palette.get('text', '#F9FAFB')};
+  font-family: {font_family_css};
   -webkit-font-smoothing: antialiased;
-}
+}}
 ''',
         })
 

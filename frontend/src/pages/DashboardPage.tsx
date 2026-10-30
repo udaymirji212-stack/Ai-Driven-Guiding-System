@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { projectApi, type CreateProjectPayload } from '../services/projectApi';
+import { workflowApi } from '../services/workflowApi';
 import type { Project } from '../types/project';
 import { useAuth } from '../context/AuthContext';
 import { Card } from '../components/common/Card';
@@ -50,6 +51,11 @@ export const DashboardPage: React.FC = () => {
   // Create Project Handler
   const handleCreateProject = async (payload: CreateProjectPayload) => {
     const created = await projectApi.create(payload);
+    try {
+      await workflowApi.generateRequirements(created.id);
+    } catch {
+      // ignore
+    }
     queryClient.invalidateQueries({ queryKey: ['projects'] });
     queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] });
     navigate(`/projects/${created.id}`);

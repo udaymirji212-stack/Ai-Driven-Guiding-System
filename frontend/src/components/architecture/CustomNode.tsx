@@ -64,45 +64,123 @@ const categoryAccentColors: Record<string, string> = {
 export const CustomNode = memo(({ data }: { data: any }) => {
   const category = data.category || 'Backend';
   const Icon = categoryIcons[category] || Layers;
-  const colorClass = categoryColors[category] || 'border-[#0D2818]/20 bg-white';
-  const badgeClass = categoryAccentColors[category] || 'text-[#0D2818]/70 bg-black/5 border-black/10';
+  const palette = data.palette;
+  const isDark = data.themeMode === 'dark';
+
+  const defaultColorClass = categoryColors[category] || 'border-[#0D2818]/20 bg-white';
+  const defaultBadgeClass = categoryAccentColors[category] || 'text-[#0D2818]/70 bg-black/5 border-black/10';
 
   return (
     <div
-      className={`px-4 py-3.5 rounded-2xl border-2 shadow-lg backdrop-blur-md min-w-[210px] max-w-[260px] transition-all hover:scale-105 ${colorClass}`}
+      className={`px-4 py-3.5 rounded-2xl border-2 shadow-lg backdrop-blur-md min-w-[210px] max-w-[260px] transition-all hover:scale-105 ${
+        palette ? '' : defaultColorClass
+      }`}
+      style={
+        palette
+          ? {
+              backgroundColor: isDark ? (palette.surface || '#111827') : '#FFFFFF',
+              borderColor: palette.border,
+              boxShadow: isDark ? '0 10px 25px -5px rgba(0, 0, 0, 0.4)' : '0 4px 12px rgba(0, 0, 0, 0.05)',
+            }
+          : undefined
+      }
     >
-      <Handle type="target" position={Position.Top} className="!bg-[#0D2818] !w-2.5 !h-2.5" />
-      <Handle type="target" position={Position.Left} className="!bg-[#0D2818] !w-2.5 !h-2.5" />
+      <Handle
+        type="target"
+        position={Position.Top}
+        className="!w-2.5 !h-2.5"
+        style={palette ? { backgroundColor: palette.primary } : { backgroundColor: '#0D2818' }}
+      />
+      <Handle
+        type="target"
+        position={Position.Left}
+        className="!w-2.5 !h-2.5"
+        style={palette ? { backgroundColor: palette.primary } : { backgroundColor: '#0D2818' }}
+      />
 
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5">
-          <div className="p-1 rounded-lg bg-[#0D2818] text-white">
-            <Icon className="w-3.5 h-3.5 text-[#84CC16]" />
+          <div
+            className="p-1.5 rounded-lg flex items-center justify-center"
+            style={
+              palette
+                ? {
+                    backgroundColor: isDark ? palette.cardBg : '#F1F5F9',
+                    color: palette.primary,
+                  }
+                : { backgroundColor: '#0D2818', color: '#84CC16' }
+            }
+          >
+            <Icon className="w-3.5 h-3.5" />
           </div>
-          <span className={`text-[9px] font-mono uppercase tracking-widest font-bold px-2 py-0.5 rounded-md border ${badgeClass}`}>
+          <span
+            className={`text-[9px] font-mono uppercase tracking-widest font-bold px-2 py-0.5 rounded-md border ${
+              palette ? '' : defaultBadgeClass
+            }`}
+            style={
+              palette
+                ? {
+                    backgroundColor: palette.badgeBg,
+                    color: palette.badgeText,
+                    borderColor: palette.badgeBorder || palette.border,
+                  }
+                : undefined
+            }
+          >
             {category}
           </span>
         </div>
       </div>
 
-      <h4 className="font-serif font-bold text-sm text-[#0D2818] leading-tight mb-1">
+      <h4
+        className="font-serif font-bold text-sm leading-tight mb-1"
+        style={palette ? { color: palette.text } : { color: '#0D2818' }}
+      >
         {data.label}
       </h4>
 
       {data.tech && (
-        <span className="inline-block text-[10px] font-mono text-[#0D2818]/80 bg-white/90 px-2 py-0.5 rounded-full border border-[#0D2818]/10 mb-1">
+        <span
+          className="inline-block text-[10px] font-mono px-2 py-0.5 rounded-full border mb-1"
+          style={
+            palette
+              ? {
+                  backgroundColor: isDark ? palette.background : '#F8FAFC',
+                  color: palette.textMuted,
+                  borderColor: palette.border,
+                }
+              : {
+                  backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                  color: 'rgba(13, 40, 24, 0.8)',
+                  borderColor: 'rgba(13, 40, 24, 0.1)',
+                }
+          }
+        >
           {data.tech}
         </span>
       )}
 
       {data.description && (
-        <p className="text-[11px] text-[#0D2818]/70 line-clamp-2 leading-relaxed mt-0.5">
+        <p
+          className="text-[11px] line-clamp-2 leading-relaxed mt-0.5"
+          style={palette ? { color: palette.textMuted } : { color: 'rgba(13, 40, 24, 0.7)' }}
+        >
           {data.description}
         </p>
       )}
 
-      <Handle type="source" position={Position.Bottom} className="!bg-[#84CC16] !w-2.5 !h-2.5" />
-      <Handle type="source" position={Position.Right} className="!bg-[#84CC16] !w-2.5 !h-2.5" />
+      <Handle
+        type="source"
+        position={Position.Bottom}
+        className="!w-2.5 !h-2.5"
+        style={palette ? { backgroundColor: palette.accent || palette.primary } : { backgroundColor: '#84CC16' }}
+      />
+      <Handle
+        type="source"
+        position={Position.Right}
+        className="!w-2.5 !h-2.5"
+        style={palette ? { backgroundColor: palette.accent || palette.primary } : { backgroundColor: '#84CC16' }}
+      />
     </div>
   );
 });

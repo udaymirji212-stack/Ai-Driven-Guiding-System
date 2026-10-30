@@ -1,8 +1,10 @@
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useOutletContext } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { workflowApi } from '../services/workflowApi';
 import type { GeneratedFile } from '../types/workspace';
+import type { Project } from '../types/project';
+import { getThemeById } from '../constants/themes';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
@@ -20,8 +22,10 @@ import {
 
 export const CodeGenerationPage: React.FC = () => {
   const { projectId } = useParams<{ projectId: string }>();
+  const { project } = useOutletContext<{ project?: Project }>() || {};
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const currentTheme = getThemeById(project?.ui_theme);
 
   // Fetch Workspace Files
   const { data: files = [], isLoading } = useQuery({
@@ -73,6 +77,20 @@ export const CodeGenerationPage: React.FC = () => {
             <span className="text-xs font-sans text-zinc-400">
               {files.length} Production Files Generated
             </span>
+            <div
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border ml-1 shadow-2xs"
+              style={{
+                backgroundColor: currentTheme.palette.badgeBg,
+                color: currentTheme.palette.badgeText,
+                borderColor: currentTheme.palette.border,
+              }}
+            >
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: currentTheme.palette.primary }}
+              />
+              <span>Theme: {currentTheme.name}</span>
+            </div>
           </div>
           <h2 className="font-serif text-2xl text-zinc-900 mt-1">
             Full-Stack Codebase Synthesis

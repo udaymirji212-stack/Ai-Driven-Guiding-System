@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   ReactFlow,
   MiniMap,
@@ -14,6 +14,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { CustomNode } from './CustomNode';
+import { getThemeById } from '../../constants/themes';
 
 const nodeTypes = {
   customNode: CustomNode,
@@ -22,20 +23,44 @@ const nodeTypes = {
 interface ArchitectureFlowProps {
   initialNodes: Node[];
   initialEdges: Edge[];
+  themeId?: string;
 }
 
 export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({
   initialNodes,
   initialEdges,
+  themeId = 'obsidian-dark',
 }) => {
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const activeTheme = getThemeById(themeId);
 
-  // Sync state if initialNodes/initialEdges prop updates upon regeneration
+  // Augment nodes with theme data so CustomNode styles according to selected theme
+  const themedNodes = useMemo(() => {
+    return (initialNodes || []).map((node) => ({
+      ...node,
+      data: {
+        ...node.data,
+        themeId: activeTheme.id,
+        themeMode: activeTheme.mode,
+        palette: activeTheme.palette,
+      },
+    }));
+  }, [initialNodes, activeTheme]);
+
+  const themedEdges = useMemo(() => {
+    return (initialEdges || []).map((e) => ({
+      ...e,
+      style: { stroke: activeTheme.palette.primary, strokeWidth: 2 },
+    }));
+  }, [initialEdges, activeTheme]);
+
+  const [nodes, setNodes, onNodesChange] = useNodesState(themedNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(themedEdges);
+
+  // Sync state if initialNodes/initialEdges prop updates upon regeneration or theme change
   useEffect(() => {
-    setNodes(initialNodes);
-    setEdges(initialEdges);
-  }, [initialNodes, initialEdges, setNodes, setEdges]);
+    setNodes(themedNodes);
+    setEdges(themedEdges);
+  }, [themedNodes, themedEdges, setNodes, setEdges]);
 
   const onConnect = useCallback(
     (params: Connection) =>
@@ -44,16 +69,22 @@ export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({
           {
             ...params,
             animated: true,
-            style: { stroke: '#0D2818', strokeWidth: 2 },
+            style: { stroke: activeTheme.palette.primary, strokeWidth: 2 },
           },
           eds
         )
       ),
-    [setEdges]
+    [setEdges, activeTheme.palette.primary]
   );
 
   return (
-    <div className="w-full h-[600px] bg-[#FAF7F2] rounded-3xl border border-[#0D2818]/15 overflow-hidden shadow-md relative">
+    <div
+      className="w-full h-[600px] rounded-3xl border overflow-hidden shadow-xl relative transition-all duration-300"
+      style={{
+        backgroundColor: activeTheme.palette.background,
+        borderColor: activeTheme.palette.border,
+      }}
+    >
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -65,14 +96,24 @@ export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({
         fitViewOptions={{ padding: 0.2, maxZoom: 1.1, minZoom: 0.5 }}
         attributionPosition="bottom-right"
       >
-        <Controls className="!bg-white !border-[#0D2818]/15 !shadow-md !rounded-2xl overflow-hidden" />
+        <Controls
+          className="!rounded-2xl overflow-hidden shadow-md"
+          style={{
+            backgroundColor: activeTheme.palette.surface,
+            borderColor: activeTheme.palette.border,
+          }}
+        />
         <MiniMap
-          className="!bg-white !border-[#0D2818]/15 !shadow-md !rounded-2xl overflow-hidden"
+          className="!rounded-2xl overflow-hidden shadow-md"
+          style={{
+            backgroundColor: activeTheme.palette.surface,
+            borderColor: activeTheme.palette.border,
+          }}
           nodeColor={(n) => {
             const cat = n.data?.category;
-            if (cat === 'Frontend') return '#10B981';
-            if (cat === 'Gateway') return '#6366F1';
-            if (cat === 'Backend') return '#84CC16';
+            if (cat === 'Frontend') return activeTheme.palette.primary;
+            if (cat === 'Gateway') return activeTheme.palette.secondary;
+            if (cat === 'Backend') return activeTheme.palette.accent;
             if (cat === 'Database') return '#EC4899';
             if (cat === 'AI Service') return '#38BDF8';
             if (cat === 'Worker') return '#F59E0B';
@@ -81,10 +122,16 @@ export const ArchitectureFlow: React.FC<ArchitectureFlowProps> = ({
             if (cat === 'Security' || cat === 'Auth') return '#14B8A6';
             if (cat === 'Media Service') return '#3B82F6';
             if (cat === 'Deployment') return '#64748B';
-            return '#0D2818';
+            return activeTheme.palette.primary;
           }}
         />
-        <Background variant={BackgroundVariant.Dots} gap={18} size={1.2} color="#0D2818" className="opacity-15" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={18}
+          size={1.2}
+          color={activeTheme.palette.primary}
+          className="opacity-20"
+        />
       </ReactFlow>
     </div>
   );

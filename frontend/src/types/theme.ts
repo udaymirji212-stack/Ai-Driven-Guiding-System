@@ -25,6 +25,7 @@ export interface ThemeColorPalette {
   buttonText: string;
   badgeBg: string;
   badgeText: string;
+  badgeBorder?: string;
 }
 
 export interface UITheme {

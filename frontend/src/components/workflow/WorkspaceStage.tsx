@@ -25,7 +25,10 @@ import {
   Palette,
   Sparkles,
   RefreshCw,
+  Eye,
+  Code2,
 } from 'lucide-react';
+import { LiveProjectPreview } from '../workspace/LiveProjectPreview';
 
 interface WorkspaceStageProps {
   project: Project;
@@ -52,6 +55,13 @@ export const WorkspaceStage: React.FC<WorkspaceStageProps> = ({
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [currentThemeId, setCurrentThemeId] = useState<UIThemeId>((project.ui_theme as UIThemeId) || 'obsidian-dark');
   const [isApplyingTheme, setIsApplyingTheme] = useState(false);
+  const [viewMode, setViewMode] = useState<'preview' | 'editor'>('preview');
+
+  useEffect(() => {
+    if (project.ui_theme) {
+      setCurrentThemeId((project.ui_theme as UIThemeId) || 'obsidian-dark');
+    }
+  }, [project.ui_theme]);
 
   const activeTheme = getThemeById(currentThemeId);
 
@@ -272,6 +282,35 @@ export const WorkspaceStage: React.FC<WorkspaceStageProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* View Mode Switcher: Live Preview vs Monaco IDE */}
+          <div className="bg-ivory-200/90 p-1 rounded-xl border border-forest-900/10 flex items-center space-x-1">
+            <button
+              type="button"
+              onClick={() => setViewMode('preview')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center space-x-1.5 ${
+                viewMode === 'preview'
+                  ? 'bg-forest-900 text-lime-400 shadow-xs'
+                  : 'text-forest-800 hover:bg-forest-900/5'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>Live App Preview</span>
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: activeTheme.palette.primary }} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('editor')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center space-x-1.5 ${
+                viewMode === 'editor'
+                  ? 'bg-forest-900 text-lime-400 shadow-xs'
+                  : 'text-forest-800 hover:bg-forest-900/5'
+              }`}
+            >
+              <Code2 className="w-3.5 h-3.5" />
+              <span>Monaco IDE</span>
+            </button>
+          </div>
+
           {/* Active Theme Badge & Customizer trigger */}
           <button
             type="button"
@@ -297,189 +336,194 @@ export const WorkspaceStage: React.FC<WorkspaceStageProps> = ({
         </div>
       </div>
 
-      {/* Main IDE Window */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 rounded-3xl bg-ivory-50 border border-forest-900/15 shadow-xl overflow-hidden min-h-[620px]">
-        {/* Left Sidebar: File Explorer */}
-        <div className="border-r border-forest-900/10 bg-ivory-100/50 flex flex-col justify-between">
-          <div className="p-3 border-b border-forest-900/10 space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-forest-900 uppercase tracking-wider px-1">
-              <span>Project Explorer</span>
-              <span className="font-mono text-[10px] text-forest-700/70">
-                {files.length} files
-              </span>
+      {/* Workspace Display: Live App Preview vs Monaco IDE */}
+      {viewMode === 'preview' ? (
+        <LiveProjectPreview project={project} theme={activeTheme} files={files} />
+      ) : (
+        /* Main IDE Window */
+        <div className="grid grid-cols-1 lg:grid-cols-4 rounded-3xl bg-ivory-50 border border-forest-900/15 shadow-xl overflow-hidden min-h-[620px]">
+          {/* Left Sidebar: File Explorer */}
+          <div className="border-r border-forest-900/10 bg-ivory-100/50 flex flex-col justify-between">
+            <div className="p-3 border-b border-forest-900/10 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold text-forest-900 uppercase tracking-wider px-1">
+                <span>Project Explorer</span>
+                <span className="font-mono text-[10px] text-forest-700/70">
+                  {files.length} files
+                </span>
+              </div>
+
+              {/* File Search */}
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-forest-700/50" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search files..."
+                  className="w-full rounded-xl bg-ivory-50 pl-8 pr-3 py-1.5 text-xs text-forest-950 border border-forest-900/15 focus:border-forest-900 focus:outline-none focus:ring-1 focus:ring-lime-500 font-mono"
+                />
+              </div>
             </div>
 
-            {/* File Search */}
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-forest-700/50" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search files..."
-                className="w-full rounded-xl bg-ivory-50 pl-8 pr-3 py-1.5 text-xs text-forest-950 border border-forest-900/15 focus:border-forest-900 focus:outline-none focus:ring-1 focus:ring-lime-500 font-mono"
-              />
-            </div>
-          </div>
-
-          {/* Explorer Tree or Flat list */}
-          <div className="flex-1 overflow-y-auto p-2 space-y-0.5 max-h-[500px]">
-            {searchQuery ? (
-              <div className="space-y-1">
-                {filteredFiles.map((file) => (
-                  <div
-                    key={file.id}
-                    onClick={() => handleSelectFile(file)}
-                    className={`flex items-center space-x-2 py-1.5 px-2 rounded-lg cursor-pointer text-xs ${
-                      activeFile?.id === file.id
-                        ? 'bg-forest-900 text-ivory-100 font-bold'
-                        : 'hover:bg-forest-900/5 text-forest-900'
-                    }`}
-                  >
-                    <FileCode className="h-3.5 w-3.5 shrink-0" />
-                    <span className="font-mono text-[11px] truncate">{file.path}</span>
-                  </div>
-                ))}
-              </div>
-            ) : fileTree.length > 0 ? (
-              fileTree.map((node) => renderTreeNode(node))
-            ) : (
-              <div className="space-y-0.5">
-                {files.map((file) => (
-                  <div
-                    key={file.id}
-                    onClick={() => handleSelectFile(file)}
-                    className={`flex items-center space-x-2 py-1.5 px-2 rounded-lg cursor-pointer text-xs ${
-                      activeFile?.id === file.id
-                        ? 'bg-forest-900 text-ivory-100 font-bold'
-                        : 'hover:bg-forest-900/5 text-forest-900'
-                    }`}
-                  >
-                    <FileCode className="h-3.5 w-3.5 shrink-0 text-forest-700" />
-                    <span className="font-mono text-[11px] truncate">{file.path}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="p-3 border-t border-forest-900/10 bg-ivory-200/40 text-[11px] font-mono text-forest-700/70 flex items-center justify-between">
-            <span>Stack: {project.preferred_tech_stack.split('+')[0]}</span>
-            <span className="text-lime-700 font-bold">● Synchronized</span>
-          </div>
-        </div>
-
-        {/* Right Area: Monaco Editor + Multi-Tab Bar */}
-        <div className="lg:col-span-3 flex flex-col bg-[#1E1E1E]">
-          {/* Multi-Tab Bar & Actions */}
-          <div className="flex items-center justify-between bg-[#252526] border-b border-[#333333] px-2 overflow-x-auto">
-            {/* Open Tabs */}
-            <div className="flex items-center space-x-1 py-1">
-              {openTabs.map((tab) => {
-                const isActive = activeFile?.id === tab.id;
-                return (
-                  <div
-                    key={tab.id}
-                    onClick={() => handleSelectFile(tab)}
-                    className={`group flex items-center space-x-2 px-3 py-1.5 rounded-t-lg text-xs font-mono cursor-pointer transition-all ${
-                      isActive
-                        ? 'bg-[#1E1E1E] text-ivory-100 border-t-2 border-lime-400'
-                        : 'bg-[#2D2D2D] text-ivory-300/70 hover:bg-[#333333]'
-                    }`}
-                  >
-                    <FileCode className="h-3.5 w-3.5 text-lime-400 shrink-0" />
-                    <span className="truncate max-w-[140px]">{tab.filename}</span>
-                    {isActive && isDirty && (
-                      <span className="h-2 w-2 rounded-full bg-lime-400 shrink-0" title="Unsaved changes" />
-                    )}
-                    <button
-                      onClick={(e) => handleCloseTab(tab.id, e)}
-                      className="opacity-60 hover:opacity-100 hover:text-red-400 ml-1 text-xs"
+            {/* Explorer Tree or Flat list */}
+            <div className="flex-1 overflow-y-auto p-2 space-y-0.5 max-h-[500px]">
+              {searchQuery ? (
+                <div className="space-y-1">
+                  {filteredFiles.map((file) => (
+                    <div
+                      key={file.id}
+                      onClick={() => handleSelectFile(file)}
+                      className={`flex items-center space-x-2 py-1.5 px-2 rounded-lg cursor-pointer text-xs ${
+                        activeFile?.id === file.id
+                          ? 'bg-forest-900 text-ivory-100 font-bold'
+                          : 'hover:bg-forest-900/5 text-forest-900'
+                      }`}
                     >
-                      ×
-                    </button>
-                  </div>
-                );
-              })}
+                      <FileCode className="h-3.5 w-3.5 shrink-0" />
+                      <span className="font-mono text-[11px] truncate">{file.path}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : fileTree.length > 0 ? (
+                fileTree.map((node) => renderTreeNode(node))
+              ) : (
+                <div className="space-y-0.5">
+                  {files.map((file) => (
+                    <div
+                      key={file.id}
+                      onClick={() => handleSelectFile(file)}
+                      className={`flex items-center space-x-2 py-1.5 px-2 rounded-lg cursor-pointer text-xs ${
+                        activeFile?.id === file.id
+                          ? 'bg-forest-900 text-ivory-100 font-bold'
+                          : 'hover:bg-forest-900/5 text-forest-900'
+                      }`}
+                    >
+                      <FileCode className="h-3.5 w-3.5 shrink-0 text-forest-700" />
+                      <span className="font-mono text-[11px] truncate">{file.path}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Action Bar */}
-            <div className="flex items-center space-x-2 py-1">
-              {isDirty && (
+            <div className="p-3 border-t border-forest-900/10 bg-ivory-200/40 text-[11px] font-mono text-forest-700/70 flex items-center justify-between">
+              <span>Stack: {project.preferred_tech_stack.split('+')[0]}</span>
+              <span className="text-lime-700 font-bold">● Synchronized</span>
+            </div>
+          </div>
+
+          {/* Right Area: Monaco Editor + Multi-Tab Bar */}
+          <div className="lg:col-span-3 flex flex-col bg-[#1E1E1E]">
+            {/* Multi-Tab Bar & Actions */}
+            <div className="flex items-center justify-between bg-[#252526] border-b border-[#333333] px-2 overflow-x-auto">
+              {/* Open Tabs */}
+              <div className="flex items-center space-x-1 py-1">
+                {openTabs.map((tab) => {
+                  const isActive = activeFile?.id === tab.id;
+                  return (
+                    <div
+                      key={tab.id}
+                      onClick={() => handleSelectFile(tab)}
+                      className={`group flex items-center space-x-2 px-3 py-1.5 rounded-t-lg text-xs font-mono cursor-pointer transition-all ${
+                        isActive
+                          ? 'bg-[#1E1E1E] text-ivory-100 border-t-2 border-lime-400'
+                          : 'bg-[#2D2D2D] text-ivory-300/70 hover:bg-[#333333]'
+                      }`}
+                    >
+                      <FileCode className="h-3.5 w-3.5 text-lime-400 shrink-0" />
+                      <span className="truncate max-w-[140px]">{tab.filename}</span>
+                      {isActive && isDirty && (
+                        <span className="h-2 w-2 rounded-full bg-lime-400 shrink-0" title="Unsaved changes" />
+                      )}
+                      <button
+                        onClick={(e) => handleCloseTab(tab.id, e)}
+                        className="opacity-60 hover:opacity-100 hover:text-red-400 ml-1 text-xs"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Action Bar */}
+              <div className="flex items-center space-x-2 py-1">
+                {isDirty && (
+                  <button
+                    onClick={handleResetFile}
+                    title="Discard changes and reset to original"
+                    className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-ivory-300 hover:text-ivory-100 bg-[#333333] hover:bg-[#3E3E3E] rounded-md transition-colors"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Reset</span>
+                  </button>
+                )}
+
                 <button
-                  onClick={handleResetFile}
-                  title="Discard changes and reset to original"
+                  onClick={handleCopyCode}
+                  title="Copy code to clipboard"
                   className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-ivory-300 hover:text-ivory-100 bg-[#333333] hover:bg-[#3E3E3E] rounded-md transition-colors"
                 >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Reset</span>
+                  {copied ? <Check className="h-3 w-3 text-lime-400" /> : <Copy className="h-3 w-3" />}
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
-              )}
 
-              <button
-                onClick={handleCopyCode}
-                title="Copy code to clipboard"
-                className="flex items-center space-x-1 px-2.5 py-1 text-xs font-mono text-ivory-300 hover:text-ivory-100 bg-[#333333] hover:bg-[#3E3E3E] rounded-md transition-colors"
-              >
-                {copied ? <Check className="h-3 w-3 text-lime-400" /> : <Copy className="h-3 w-3" />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
-              </button>
-
-              <button
-                onClick={handleSaveFile}
-                disabled={!isDirty || isSaving}
-                className={`flex items-center space-x-1.5 px-3 py-1 text-xs font-mono font-bold rounded-md transition-all ${
-                  isDirty
-                    ? 'bg-lime-500 text-forest-950 hover:bg-lime-400 shadow-sm'
-                    : 'bg-[#333333] text-ivory-400 opacity-60 cursor-not-allowed'
-                }`}
-              >
-                <Save className="h-3 w-3" />
-                <span>{isSaving ? 'Saving...' : 'Save File'}</span>
-              </button>
+                <button
+                  onClick={handleSaveFile}
+                  disabled={!isDirty || isSaving}
+                  className={`flex items-center space-x-1.5 px-3 py-1 text-xs font-mono font-bold rounded-md transition-all ${
+                    isDirty
+                      ? 'bg-lime-500 text-forest-950 hover:bg-lime-400 shadow-sm'
+                      : 'bg-[#333333] text-ivory-400 opacity-60 cursor-not-allowed'
+                  }`}
+                >
+                  <Save className="h-3 w-3" />
+                  <span>{isSaving ? 'Saving...' : 'Save File'}</span>
+                </button>
+              </div>
             </div>
-          </div>
 
-          {/* File Path Banner */}
-          {activeFile && (
-            <div className="bg-[#1E1E1E] px-4 py-1 text-[11px] font-mono text-ivory-400 border-b border-[#2D2D2D] flex items-center justify-between">
-              <span className="truncate">{activeFile.path}</span>
-              <span className="text-[10px] text-ivory-500">
-                {getMonacoLanguage(activeFile.language, activeFile.filename)} • {activeFile.size_bytes} B
-              </span>
-            </div>
-          )}
-
-          {/* Monaco Editor Component */}
-          <div className="flex-1 min-h-[500px]">
-            {activeFile ? (
-              <Editor
-                height="500px"
-                theme="vs-dark"
-                path={activeFile.path}
-                defaultLanguage={getMonacoLanguage(activeFile.language, activeFile.filename)}
-                language={getMonacoLanguage(activeFile.language, activeFile.filename)}
-                value={editorContent}
-                onChange={handleEditorChange}
-                options={{
-                  fontSize: 13,
-                  fontFamily: '"JetBrains Mono", Menlo, monospace',
-                  minimap: { enabled: true },
-                  scrollBeyondLastLine: false,
-                  smoothScrolling: true,
-                  automaticLayout: true,
-                  tabSize: 2,
-                  wordWrap: 'on',
-                }}
-              />
-            ) : (
-              <div className="flex items-center justify-center h-full text-ivory-400 text-xs font-mono">
-                Select a file from the explorer to begin editing.
+            {/* File Path Banner */}
+            {activeFile && (
+              <div className="bg-[#1E1E1E] px-4 py-1 text-[11px] font-mono text-ivory-400 border-b border-[#2D2D2D] flex items-center justify-between">
+                <span className="truncate">{activeFile.path}</span>
+                <span className="text-[10px] text-ivory-500">
+                  {getMonacoLanguage(activeFile.language, activeFile.filename)} • {activeFile.size_bytes} B
+                </span>
               </div>
             )}
+
+            {/* Monaco Editor Component */}
+            <div className="flex-1 min-h-[500px]">
+              {activeFile ? (
+                <Editor
+                  height="500px"
+                  theme="vs-dark"
+                  path={activeFile.path}
+                  defaultLanguage={getMonacoLanguage(activeFile.language, activeFile.filename)}
+                  language={getMonacoLanguage(activeFile.language, activeFile.filename)}
+                  value={editorContent}
+                  onChange={handleEditorChange}
+                  options={{
+                    fontSize: 13,
+                    fontFamily: '"JetBrains Mono", Menlo, monospace',
+                    minimap: { enabled: true },
+                    scrollBeyondLastLine: false,
+                    smoothScrolling: true,
+                    automaticLayout: true,
+                    tabSize: 2,
+                    wordWrap: 'on',
+                  }}
+                />
+              ) : (
+                <div className="flex items-center justify-center h-full text-ivory-400 text-xs font-mono">
+                  Select a file from the explorer to begin editing.
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* UI Theme Customizer Modal */}
       <Modal

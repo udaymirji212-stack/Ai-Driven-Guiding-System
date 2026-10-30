@@ -10,6 +10,297 @@ class FrontendUISynthesizer:
     clean React/JSX syntax without f-string interpolation collisions.
     """
 
+    THEME_PALETTES = {
+        "obsidian-dark": {
+            "id": "obsidian-dark",
+            "name": "Obsidian Dark Glow",
+            "mode": "dark",
+            "primary": "#6366F1",
+            "primary_hover": "#4F46E5",
+            "secondary": "#8B5CF6",
+            "accent": "#06B6D4",
+            "background": "#090D16",
+            "surface": "#111827",
+            "cardBg": "#1E293B",
+            "text": "#F9FAFB",
+            "textMuted": "#9CA3AF",
+            "border": "#374151",
+            "glow": "rgba(99, 102, 241, 0.35)",
+            "buttonBg": "#6366F1",
+            "buttonHover": "#4F46E5",
+            "buttonText": "#FFFFFF",
+            "badgeBg": "rgba(99, 102, 241, 0.2)",
+            "badgeText": "#A5B4FC",
+            "badgeBorder": "rgba(99, 102, 241, 0.4)",
+            "font": "font-sans",
+        },
+        "nordic-light": {
+            "id": "nordic-light",
+            "name": "Nordic Crisp Light",
+            "mode": "light",
+            "primary": "#0F172A",
+            "primary_hover": "#1E293B",
+            "secondary": "#475569",
+            "accent": "#2563EB",
+            "background": "#F8FAFC",
+            "surface": "#FFFFFF",
+            "cardBg": "#FFFFFF",
+            "text": "#0F172A",
+            "textMuted": "#64748B",
+            "border": "#E2E8F0",
+            "glow": "rgba(15, 23, 42, 0.08)",
+            "buttonBg": "#0F172A",
+            "buttonHover": "#1E293B",
+            "buttonText": "#FFFFFF",
+            "badgeBg": "#F1F5F9",
+            "badgeText": "#0F172A",
+            "badgeBorder": "#E2E8F0",
+            "font": "font-sans",
+        },
+        "cyberpunk-neon": {
+            "id": "cyberpunk-neon",
+            "name": "Cyberpunk Emerald",
+            "mode": "dark",
+            "primary": "#10B981",
+            "primary_hover": "#059669",
+            "secondary": "#84CC16",
+            "accent": "#34D399",
+            "background": "#040711",
+            "surface": "#0B1528",
+            "cardBg": "#0F213A",
+            "text": "#ECFDF5",
+            "textMuted": "#6EE7B7",
+            "border": "#065F46",
+            "glow": "rgba(16, 185, 129, 0.4)",
+            "buttonBg": "#10B981",
+            "buttonHover": "#059669",
+            "buttonText": "#022C22",
+            "badgeBg": "rgba(16, 185, 129, 0.2)",
+            "badgeText": "#6EE7B7",
+            "badgeBorder": "rgba(16, 185, 129, 0.4)",
+            "font": "font-sans",
+        },
+        "sunset-coral": {
+            "id": "sunset-coral",
+            "name": "Sunset Horizon & Amber",
+            "mode": "light",
+            "primary": "#F43F5E",
+            "primary_hover": "#E11D48",
+            "secondary": "#F59E0B",
+            "accent": "#FB7185",
+            "background": "#FFFBEB",
+            "surface": "#FFFFFF",
+            "cardBg": "#FFFFFF",
+            "text": "#1C1917",
+            "textMuted": "#78716C",
+            "border": "#FED7AA",
+            "glow": "rgba(244, 63, 94, 0.25)",
+            "buttonBg": "#F43F5E",
+            "buttonHover": "#E11D48",
+            "buttonText": "#FFFFFF",
+            "badgeBg": "#FFE4E6",
+            "badgeText": "#BE123C",
+            "badgeBorder": "#FECDD3",
+            "font": "font-sans",
+        },
+        "deep-ocean": {
+            "id": "deep-ocean",
+            "name": "Deep Ocean Azure",
+            "mode": "dark",
+            "primary": "#06B6D4",
+            "primary_hover": "#0891B2",
+            "secondary": "#3B82F6",
+            "accent": "#38BDF8",
+            "background": "#030A18",
+            "surface": "#0A1835",
+            "cardBg": "#0F254E",
+            "text": "#F0F9FF",
+            "textMuted": "#7DD3FC",
+            "border": "#1E3A8A",
+            "glow": "rgba(6, 182, 212, 0.35)",
+            "buttonBg": "#06B6D4",
+            "buttonHover": "#0891B2",
+            "buttonText": "#082F49",
+            "badgeBg": "rgba(6, 182, 212, 0.2)",
+            "badgeText": "#7DD3FC",
+            "badgeBorder": "rgba(6, 182, 212, 0.4)",
+            "font": "font-sans",
+        },
+        "luxury-gold": {
+            "id": "luxury-gold",
+            "name": "Royal Obsidian & Gold",
+            "mode": "dark",
+            "primary": "#F59E0B",
+            "primary_hover": "#D97706",
+            "secondary": "#D97706",
+            "accent": "#FCD34D",
+            "background": "#09090B",
+            "surface": "#18181B",
+            "cardBg": "#27272A",
+            "text": "#FEF3C7",
+            "textMuted": "#A1A1AA",
+            "border": "#3F3F46",
+            "glow": "rgba(245, 158, 11, 0.35)",
+            "buttonBg": "#F59E0B",
+            "buttonHover": "#D97706",
+            "buttonText": "#18181B",
+            "badgeBg": "rgba(245, 158, 11, 0.15)",
+            "badgeText": "#FDE68A",
+            "badgeBorder": "rgba(245, 158, 11, 0.3)",
+            "font": "font-sans",
+        },
+        "retro-terminal": {
+            "id": "retro-terminal",
+            "name": "Retro Monospace Amber",
+            "mode": "dark",
+            "primary": "#22C55E",
+            "primary_hover": "#16A34A",
+            "secondary": "#EAB308",
+            "accent": "#4ADE80",
+            "background": "#020617",
+            "surface": "#091322",
+            "cardBg": "#0F1E33",
+            "text": "#4ADE80",
+            "textMuted": "rgba(34, 197, 94, 0.7)",
+            "border": "#15803D",
+            "glow": "rgba(34, 197, 94, 0.3)",
+            "buttonBg": "#22C55E",
+            "buttonHover": "#16A34A",
+            "buttonText": "#022C22",
+            "badgeBg": "rgba(34, 197, 94, 0.15)",
+            "badgeText": "#4ADE80",
+            "badgeBorder": "#15803D",
+            "font": "font-mono",
+        },
+        "pastel-rose": {
+            "id": "pastel-rose",
+            "name": "Rose Quartz & Glass",
+            "mode": "light",
+            "primary": "#A855F7",
+            "primary_hover": "#9333EA",
+            "secondary": "#EC4899",
+            "accent": "#C084FC",
+            "background": "#FAF5FF",
+            "surface": "#FFFFFF",
+            "cardBg": "rgba(255, 255, 255, 0.9)",
+            "text": "#3B0764",
+            "textMuted": "#7E22CE",
+            "border": "#F3E8FF",
+            "glow": "rgba(168, 85, 247, 0.25)",
+            "buttonBg": "#A855F7",
+            "buttonHover": "#9333EA",
+            "buttonText": "#FFFFFF",
+            "badgeBg": "#F3E8FF",
+            "badgeText": "#9333EA",
+            "badgeBorder": "#E9D5FF",
+            "font": "font-sans",
+        },
+    }
+
+    @classmethod
+    def get_theme_palette(cls, theme_id: str) -> Dict[str, Any]:
+        tid = (theme_id or "obsidian-dark").lower().strip()
+        return cls.THEME_PALETTES.get(tid, cls.THEME_PALETTES["obsidian-dark"])
+
+    @classmethod
+    def apply_theme_to_code(cls, code: str, theme_id: str, project_name: str) -> str:
+        p = cls.get_theme_palette(theme_id)
+
+        # 1. Root container replacement
+        def root_repl(match):
+            return f'<div className="min-h-screen {p["font"]} antialiased p-4 sm:p-6 md:p-8 transition-colors duration-200" style={{{{ backgroundColor: "{p["background"]}", color: "{p["text"]}" }}}}'
+
+        code = re.sub(r'<div className="min-h-screen [^"]*"', root_repl, code, count=1)
+
+        # 2. Header container replacement
+        def header_repl(match):
+            return f'<header className="rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 transition-all" style={{{{ backgroundColor: "{p["surface"]}", borderColor: "{p["border"]}", borderWidth: "1px", borderStyle: "solid", color: "{p["text"]}" }}}}'
+
+        code = re.sub(r'<header className="[^"]*"', header_repl, code, count=1)
+
+        # 3. Add active theme badge into the header
+        badge_html = f'''
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium shadow-xs" style={{{{ backgroundColor: "{p["badgeBg"]}", color: "{p["badgeText"]}", border: "1px solid {p["badgeBorder"]}" }}}}>
+              <span className="w-2 h-2 rounded-full" style={{{{ backgroundColor: "{p["primary"]}" }}}} />
+              <span>Theme: {p["name"]}</span>
+            </div>'''
+
+        code = re.sub(
+            r'(<div className="inline-flex items-center gap-2 [^>]*>.*?</div>)',
+            r'\1' + badge_html,
+            code,
+            count=1,
+            flags=re.DOTALL
+        )
+
+        # 4. Primary buttons replacement
+        button_bgs = [
+            'bg-indigo-600', 'bg-emerald-600', 'bg-[#10B981]',
+            'bg-purple-600', 'bg-blue-600', 'bg-indigo-500'
+        ]
+        for b in button_bgs:
+            code = code.replace(b, f'bg-[{p["buttonBg"]}]')
+
+        button_hovers = [
+            'hover:bg-indigo-700', 'hover:bg-indigo-500',
+            'hover:bg-emerald-700', 'hover:bg-emerald-500',
+            'hover:bg-[#059669]', 'hover:bg-purple-500', 'hover:bg-blue-500'
+        ]
+        for h in button_hovers:
+            code = code.replace(h, f'hover:bg-[{p["buttonHover"]}]')
+
+        # 5. Accent color replacement
+        code = re.sub(r'\btext-indigo-400\b', f'text-[{p["accent"]}]', code)
+        code = re.sub(r'\btext-emerald-400\b', f'text-[{p["accent"]}]', code)
+        code = re.sub(r'\btext-purple-400\b', f'text-[{p["accent"]}]', code)
+        code = re.sub(r'\btext-cyan-400\b', f'text-[{p["accent"]}]', code)
+
+        # 6. Mode-specific transformations
+        if p["mode"] == "light":
+            dark_bgs = [
+                'bg-[#111827]', 'bg-[#1E293B]', 'bg-[#0D241C]', 'bg-[#07130E]',
+                'bg-[#0B0F19]', 'bg-[#0F213A]', 'bg-[#131A2B]', 'bg-[#0A1835]',
+                'bg-[#18181B]', 'bg-[#091322]', 'bg-[#0A0D14]', 'bg-[#0C0F17]',
+                'bg-slate-900', 'bg-slate-800'
+            ]
+            for bg in dark_bgs:
+                code = code.replace(bg, f'bg-[{p["surface"]}] shadow-xs')
+
+            code = re.sub(r'\btext-white\b', f'text-[{p["text"]}]', code)
+            code = re.sub(r'\btext-slate-400\b', f'text-[{p["textMuted"]}]', code)
+            code = re.sub(r'\btext-slate-500\b', f'text-[{p["textMuted"]}]', code)
+            code = re.sub(r'text-\[#(A7F3D0|6EE7B7)\]/70', f'text-[{p["textMuted"]}]', code)
+            code = re.sub(r'text-\[#(ECFDF5|F9FAFB|E2E8F0|E5E7EB|F0F9FF|FEF3C7|4ADE80)\]', f'text-[{p["text"]}]', code)
+
+            dark_borders = [
+                'border-[#374151]', 'border-[#10B981]/20', 'border-[#232F4D]',
+                'border-[#065F46]', 'border-[#1E3A8A]', 'border-[#3F3F46]',
+                'border-[#15803D]', 'border-slate-800', 'border-slate-700', 'border-[#334155]'
+            ]
+            for b in dark_borders:
+                code = code.replace(b, f'border-[{p["border"]}]')
+        else:
+            # Dark mode themes (obsidian-dark, cyberpunk-neon, deep-ocean, luxury-gold, retro-terminal)
+            code = code.replace('bg-[#111827]', f'bg-[{p["surface"]}]')
+            code = code.replace('bg-[#0B1528]', f'bg-[{p["surface"]}]')
+            code = code.replace('bg-[#0A1835]', f'bg-[{p["surface"]}]')
+            code = code.replace('bg-[#091322]', f'bg-[{p["surface"]}]')
+            code = code.replace('bg-[#1E293B]', f'bg-[{p["cardBg"]}]')
+            code = code.replace('bg-[#0F213A]', f'bg-[{p["cardBg"]}]')
+            code = code.replace('bg-[#0F254E]', f'bg-[{p["cardBg"]}]')
+            code = code.replace('bg-[#0F1E33]', f'bg-[{p["cardBg"]}]')
+            code = code.replace('bg-white', f'bg-[{p["cardBg"]}]')
+            code = code.replace('bg-[#FAFAFA]', f'bg-[{p["cardBg"]}]')
+            code = code.replace('bg-[#F8FAFC]', f'bg-[{p["cardBg"]}]')
+            code = re.sub(r'\btext-slate-900\b', f'text-[{p["text"]}]', code)
+            code = re.sub(r'\btext-slate-600\b', f'text-[{p["textMuted"]}]', code)
+            code = re.sub(r'\bborder-slate-200\b', f'border-[{p["border"]}]', code)
+            code = code.replace('border-[#374151]', f'border-[{p["border"]}]')
+            code = code.replace('border-slate-800', f'border-[{p["border"]}]')
+            code = code.replace('border-slate-700', f'border-[{p["border"]}]')
+
+        return code
+
     @classmethod
     def synthesize_app_tsx(
         cls,
@@ -30,14 +321,6 @@ class FrontendUISynthesizer:
             template = cls._GYM_TEMPLATE
         elif domain_normalized == "restaurant_pos":
             template = cls._RESTAURANT_TEMPLATE
-        elif domain_normalized == "hotel_hospitality":
-            template = cls._HOTEL_TEMPLATE
-        elif domain_normalized == "inventory_warehouse":
-            template = cls._INVENTORY_TEMPLATE
-        elif domain_normalized == "hr_payroll":
-            template = cls._HR_TEMPLATE
-        elif domain_normalized == "library_management":
-            template = cls._LIBRARY_TEMPLATE
         elif domain_normalized == "fintech":
             template = cls._FINTECH_TEMPLATE
         elif domain_normalized == "healthtech":
@@ -62,7 +345,7 @@ class FrontendUISynthesizer:
         clean_domain = domain_normalized.replace("_", " ").title() or "Enterprise"
         clean_theme = (theme or "obsidian-dark").replace("-", " ").title()
 
-        return (
+        rendered = (
             template
             .replace("__PROJECT_NAME__", project_name)
             .replace("__IDEA__", idea)
@@ -73,6 +356,9 @@ class FrontendUISynthesizer:
             .replace("__THEME_ID__", theme or "obsidian-dark")
             .replace("__THEME_NAME__", clean_theme)
         )
+
+        # Apply visual theme styling to the rendered React app
+        return cls.apply_theme_to_code(rendered, theme or "obsidian-dark", project_name)
 
     # -------------------------------------------------------------------------
     # 1. FINTECH TEMPLATE
