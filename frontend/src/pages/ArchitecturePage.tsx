@@ -9,6 +9,7 @@ import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { ArchitectureFlow } from '../components/architecture/ArchitectureFlow';
 import { Architecture3DScene } from '../components/3d/Architecture3DScene';
+import { getThemeById } from '../constants/themes';
 import {
   Layers,
   ArrowRight,
@@ -23,6 +24,7 @@ export const ArchitecturePage: React.FC = () => {
   const queryClient = useQueryClient();
 
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
+  const currentTheme = getThemeById(project?.ui_theme);
 
   // Fetch Architecture
   const { data: arch, isLoading } = useQuery({
@@ -84,6 +86,20 @@ export const ArchitecturePage: React.FC = () => {
               {arch.pattern}
             </Badge>
             <span className="text-xs font-sans text-zinc-400">Interactive Topology</span>
+            <div
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border ml-1 shadow-2xs"
+              style={{
+                backgroundColor: currentTheme.palette.badgeBg,
+                color: currentTheme.palette.badgeText,
+                borderColor: currentTheme.palette.border,
+              }}
+            >
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: currentTheme.palette.primary }}
+              />
+              <span>Theme: {currentTheme.name}</span>
+            </div>
           </div>
           <h2 className="font-serif text-2xl text-zinc-900 mt-1">
             System Architecture & Data Flows

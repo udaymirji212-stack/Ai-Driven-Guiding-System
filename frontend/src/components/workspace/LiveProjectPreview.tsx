@@ -1,8 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import type { Project } from '../../types/project';
-import type { UITheme, UIThemeId } from '../../types/theme';
+import type { UITheme } from '../../types/theme';
 import type { GeneratedFile } from '../../types/workspace';
-import { UI_THEMES } from '../../constants/themes';
 import {
   Laptop,
   Tablet,
@@ -36,23 +35,12 @@ import {
   FileText,
   ArrowUpRight,
   History,
-  Palette,
-  Lock,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Sun,
-  Moon,
-  Loader2,
-  ChevronDown,
 } from 'lucide-react';
 
 interface LiveProjectPreviewProps {
   project: Project;
   theme: UITheme;
   files: GeneratedFile[];
-  onSelectTheme?: (themeId: UIThemeId) => void;
-  isApplyingTheme?: boolean;
 }
 
 type DomainType =
@@ -90,8 +78,6 @@ export const LiveProjectPreview: React.FC<LiveProjectPreviewProps> = ({
   project,
   theme,
   files,
-  onSelectTheme,
-  isApplyingTheme = false,
 }) => {
   const [viewport, setViewport] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [activeTab, setActiveTab] = useState<'core' | 'pipeline' | 'analytics' | 'audit'>('core');
@@ -99,8 +85,6 @@ export const LiveProjectPreview: React.FC<LiveProjectPreviewProps> = ({
   const [filter, setFilter] = useState<string>('all');
   const [key, setKey] = useState(0); // for reload simulation
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
-  const [isThemePanelOpen, setIsThemePanelOpen] = useState(false);
-  const [themeModeFilter, setThemeModeFilter] = useState<'all' | 'dark' | 'light'>('all');
 
   // Cart state for e-commerce
   const [cart, setCart] = useState<{ id: string; name: string; price: number; qty: number }[]>([]);
@@ -833,144 +817,81 @@ export const LiveProjectPreview: React.FC<LiveProjectPreviewProps> = ({
         ))}
       </div>
 
-      {/* Google Chrome-style Browser Window Header */}
-      <div className="bg-[#202124] border-b border-[#3C4043]/60 select-none font-sans">
-        {/* Chrome Tab Strip */}
-        <div className="px-3 pt-2 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex space-x-1.5 shrink-0 pl-1">
-              <span className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E]/50 inline-block" />
-              <span className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123]/50 inline-block" />
-              <span className="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29]/50 inline-block" />
-            </div>
-
-            {/* Active Chrome Tab */}
-            <div className="flex items-center gap-1">
-              <div className="bg-[#35363A] text-zinc-100 rounded-t-xl px-3.5 py-2 flex items-center gap-2 text-xs min-w-[170px] max-w-[260px] border-t border-x border-white/5 shadow-xs">
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: palette.primary }}
-                />
-                <span className="truncate font-medium text-[11px]">{project.name}</span>
-                <X className="w-3 h-3 text-zinc-400 ml-auto shrink-0 opacity-70" />
-              </div>
-              <button
-                type="button"
-                onClick={() => setKey((k) => k + 1)}
-                title="Refresh tab"
-                className="p-1.5 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
-            </div>
+      {/* Browser Chrome Bar */}
+      <div className="bg-[#202023] px-4 py-2.5 border-b border-[#2E2E32] flex flex-wrap items-center justify-between gap-3 text-xs font-sans">
+        <div className="flex items-center space-x-2">
+          <div className="flex space-x-1.5">
+            <span className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E]/50 inline-block" />
+            <span className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123]/50 inline-block" />
+            <span className="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29]/50 inline-block" />
           </div>
 
-          {isApplyingTheme && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-mono mb-1">
-              <Loader2 className="w-3 h-3 animate-spin" />
-              <span>Syncing theme to code...</span>
-            </div>
-          )}
+          <button
+            onClick={() => setKey((k) => k + 1)}
+            title="Reload Preview"
+            className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors ml-2 cursor-pointer"
+          >
+            <RotateCw className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* Chrome Navigation & Omnibox Toolbar */}
-        <div className="bg-[#35363A] px-3 py-2 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-          <div className="flex items-center space-x-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab('core')}
-              title="Back"
-              className="p-1.5 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              title="Forward"
-              className="p-1.5 rounded-full text-zinc-500 hover:text-zinc-300 hover:bg-white/5 transition-colors cursor-pointer"
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setKey((k) => k + 1)}
-              title="Reload Preview"
-              className="p-1.5 rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              <RotateCw className="w-3.5 h-3.5" />
-            </button>
-          </div>
+        {/* Browser URL Bar */}
+        <div className="flex-1 max-w-md mx-auto hidden sm:flex items-center bg-[#121214] border border-[#2B2B2F] rounded-lg px-3 py-1 text-[11px] text-zinc-300 font-mono">
+          <span className="text-emerald-400 mr-1.5">🔒</span>
+          <span className="truncate">http://localhost:5173/app</span>
+          <span className="ml-auto text-[10px] text-zinc-500 font-sans">
+            {domainInfo.badge} • {files.length} Files
+          </span>
+        </div>
 
-          {/* Chrome Omnibox (Address Bar) */}
-          <div className="flex-1 min-w-[200px] max-w-xl mx-auto hidden sm:flex items-center bg-[#202124] border border-[#4A4D51]/70 rounded-full px-3.5 py-1 text-[11px] text-zinc-200 font-mono shadow-inner">
-            <Lock className="w-3 h-3 text-emerald-400 mr-2 shrink-0" />
-            <span className="truncate">
-              https://{project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'}.buildmind.local
-            </span>
-            <span className="ml-auto pl-3 text-[10px] text-zinc-400 font-sans shrink-0">
-              {domainInfo.badge} • {files.length} Files
-            </span>
-          </div>
-
-          {/* Viewport Width Controls & Chrome Theme Switcher */}
-          <div className="flex items-center space-x-2">
-            <div className="bg-[#202124] p-0.5 rounded-full border border-[#4A4D51]/60 flex items-center space-x-0.5">
-              <button
-                type="button"
-                onClick={() => setViewport('desktop')}
-                className={`p-1.5 rounded-full text-xs cursor-pointer ${
-                  viewport === 'desktop' ? 'bg-[#3C4043] text-white' : 'text-zinc-400 hover:text-white'
-                }`}
-                title="Desktop View (100%)"
-              >
-                <Laptop className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewport('tablet')}
-                className={`p-1.5 rounded-full text-xs cursor-pointer ${
-                  viewport === 'tablet' ? 'bg-[#3C4043] text-white' : 'text-zinc-400 hover:text-white'
-                }`}
-                title="Tablet View (768px)"
-              >
-                <Tablet className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewport('mobile')}
-                className={`p-1.5 rounded-full text-xs cursor-pointer ${
-                  viewport === 'mobile' ? 'bg-[#3C4043] text-white' : 'text-zinc-400 hover:text-white'
-                }`}
-                title="Mobile View (390px)"
-              >
-                <Smartphone className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* Chrome Customize Theme Toolbar Button */}
+        {/* Viewport Width Controls */}
+        <div className="flex items-center space-x-2">
+          <div className="bg-[#121214] p-0.5 rounded-lg border border-[#2B2B2F] flex items-center space-x-0.5">
             <button
-              type="button"
-              onClick={() => setIsThemePanelOpen((prev) => !prev)}
-              title="Customize Chrome Theme"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium border transition-all cursor-pointer ${
-                isThemePanelOpen
-                  ? 'bg-indigo-600 text-white border-indigo-400 shadow-sm'
-                  : 'bg-[#202124] text-zinc-100 border-[#4A4D51] hover:bg-[#2B2C30]'
+              onClick={() => setViewport('desktop')}
+              className={`p-1.5 rounded-md text-xs cursor-pointer ${
+                viewport === 'desktop' ? 'bg-zinc-700 text-white' : 'text-zinc-400 hover:text-white'
               }`}
+              title="Desktop View (100%)"
             >
-              <Palette className="w-3.5 h-3.5 shrink-0" style={{ color: isThemePanelOpen ? '#FFFFFF' : palette.primary }} />
-              <span className="hidden md:inline">Themes: {theme.name}</span>
-              <span className="md:hidden">Themes</span>
-              <ChevronDown className={`w-3 h-3 transition-transform ${isThemePanelOpen ? 'rotate-180' : ''}`} />
+              <Laptop className="w-3.5 h-3.5" />
             </button>
+            <button
+              onClick={() => setViewport('tablet')}
+              className={`p-1.5 rounded-md text-xs cursor-pointer ${
+                viewport === 'tablet' ? 'bg-zinc-700 text-white' : 'text-zinc-400 hover:text-white'
+              }`}
+              title="Tablet View (768px)"
+            >
+              <Tablet className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={() => setViewport('mobile')}
+              className={`p-1.5 rounded-md text-xs cursor-pointer ${
+                viewport === 'mobile' ? 'bg-zinc-700 text-white' : 'text-zinc-400 hover:text-white'
+              }`}
+              title="Mobile View (390px)"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border"
+            style={{
+              backgroundColor: palette.badgeBg,
+              color: palette.badgeText,
+              borderColor: palette.badgeBorder || palette.border,
+            }}
+          >
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: palette.primary }} />
+            <span>Theme: {theme.name}</span>
           </div>
         </div>
       </div>
 
-      {/* Main Browser Content + Chrome Customize Side Panel */}
-      <div className="flex flex-1 min-h-[640px] bg-[#121214] overflow-hidden relative">
-        {/* Main Sandbox Frame Container */}
-        <div className="flex-1 overflow-y-auto bg-[#121214] p-3 sm:p-5 flex justify-center items-start relative">
+      {/* Main Sandbox Frame Container */}
+      <div className="flex-1 overflow-y-auto bg-[#121214] p-3 sm:p-5 flex justify-center items-start min-h-[640px]">
         <div
           key={key}
           className={`${viewportWidthClass} rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 border flex flex-col`}
@@ -1809,160 +1730,6 @@ export const LiveProjectPreview: React.FC<LiveProjectPreviewProps> = ({
             )}
           </div>
         </div>
-
-          {/* Floating Chrome-style "Customize Chrome" Pill when side panel is closed */}
-          {!isThemePanelOpen && (
-            <button
-              type="button"
-              onClick={() => setIsThemePanelOpen(true)}
-              className="fixed sm:absolute bottom-5 right-5 z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#292A2D]/95 hover:bg-[#35363A] text-zinc-100 border border-white/15 shadow-xl text-xs font-medium backdrop-blur-md transition-all cursor-pointer"
-            >
-              <Palette className="w-3.5 h-3.5" style={{ color: palette.primary }} />
-              <span>Customize Theme</span>
-            </button>
-          )}
-        </div>
-
-        {/* Chrome-style "Customize Chrome" Theme Side Panel */}
-        {isThemePanelOpen && (
-          <aside className="w-full sm:w-80 shrink-0 bg-[#292A2D] border-l border-[#3C4043] text-zinc-100 flex flex-col max-h-[780px] font-sans">
-            <div className="px-4 py-3.5 border-b border-[#3C4043] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Palette className="w-4 h-4 text-indigo-400" />
-                <span className="text-sm font-semibold tracking-tight">Customize Chrome</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsThemePanelOpen(false)}
-                className="p-1 rounded-full text-zinc-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                title="Close Customize Panel"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Appearance Mode Filter */}
-            <div className="px-4 pt-3.5 pb-2 space-y-2.5 border-b border-[#3C4043]/60">
-              <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
-                Appearance
-              </span>
-              <div className="grid grid-cols-3 gap-1 bg-[#202124] p-1 rounded-xl border border-[#3C4043]">
-                <button
-                  type="button"
-                  onClick={() => setThemeModeFilter('all')}
-                  className={`py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                    themeModeFilter === 'all' ? 'bg-[#3C4043] text-white' : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  All ({UI_THEMES.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setThemeModeFilter('dark')}
-                  className={`py-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer ${
-                    themeModeFilter === 'dark' ? 'bg-[#3C4043] text-white' : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <Moon className="w-3 h-3" />
-                  <span>Dark</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setThemeModeFilter('light')}
-                  className={`py-1.5 rounded-lg text-[11px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer ${
-                    themeModeFilter === 'light' ? 'bg-[#3C4043] text-white' : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <Sun className="w-3 h-3" />
-                  <span>Light</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Chrome-style Color Theme Swatch Grid */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                  Website Themes
-                </span>
-                <span className="text-[11px] text-zinc-400">{theme.name}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                {UI_THEMES.filter((t) => themeModeFilter === 'all' || t.mode === themeModeFilter).map((t) => {
-                  const isActive = t.id === theme.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => {
-                        if (onSelectTheme) {
-                          onSelectTheme(t.id);
-                          showToast('Theme Updated', `Applied "${t.name}" to your website.`);
-                        }
-                      }}
-                      className={`group relative rounded-xl p-2.5 border text-left transition-all cursor-pointer flex flex-col items-center gap-2 ${
-                        isActive
-                          ? 'bg-[#35363A] border-indigo-400 ring-2 ring-indigo-500/30'
-                          : 'bg-[#202124] border-[#3C4043] hover:border-zinc-500 hover:bg-[#2C2D31]'
-                      }`}
-                    >
-                      {/* Chrome Split-Color Circle Swatch */}
-                      <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/15 shadow-md">
-                        <div
-                          className="w-full h-1/2"
-                          style={{ backgroundColor: t.palette.primary }}
-                        />
-                        <div className="w-full h-1/2 flex">
-                          <div
-                            className="w-1/2 h-full"
-                            style={{ backgroundColor: t.palette.background }}
-                          />
-                          <div
-                            className="w-1/2 h-full"
-                            style={{ backgroundColor: t.palette.accent }}
-                          />
-                        </div>
-                        {isActive && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                            <div className="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center shadow">
-                              <Check className="w-3 h-3 stroke-[3]" />
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="w-full text-center">
-                        <div className="text-[11px] font-semibold text-zinc-100 truncate">
-                          {t.name}
-                        </div>
-                        <div className="text-[10px] text-zinc-400 capitalize">
-                          {t.mode} mode
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Footer Sync Status */}
-            <div className="px-4 py-3 border-t border-[#3C4043] bg-[#202124] text-[11px] text-zinc-400 flex items-center justify-between">
-              {isApplyingTheme ? (
-                <span className="flex items-center gap-1.5 text-indigo-300">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Updating generated code...
-                </span>
-              ) : (
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  Live in Chrome preview
-                </span>
-              )}
-              <span className="font-mono text-[10px] text-zinc-500">{theme.id}</span>
-            </div>
-          </aside>
-        )}
       </div>
 
       {/* Slide-out Shopping Cart Drawer (for E-Commerce) */}

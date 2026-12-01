@@ -12,6 +12,7 @@ import {
   ChevronRight,
   FolderGit2,
 } from 'lucide-react';
+import { getThemeById } from '../../constants/themes';
 
 interface NavbarProps {
   currentProject?: Project;
@@ -29,6 +30,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentProject }) => {
   };
 
   const isActive = (path: string) => location.pathname === path;
+  const currentTheme = currentProject ? getThemeById(currentProject.ui_theme) : null;
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/70 backdrop-blur-md transition-all">
@@ -53,6 +55,15 @@ export const Navbar: React.FC<NavbarProps> = ({ currentProject }) => {
                   {currentProject.name}
                 </span>
               </div>
+              {currentTheme && (
+                <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-zinc-50 rounded-full border border-zinc-200 text-zinc-700 text-[11px] font-medium">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0"
+                    style={{ backgroundColor: currentTheme.palette.primary }}
+                  />
+                  <span>Theme: {currentTheme.name}</span>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -20,6 +20,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { getThemeById } from '../../constants/themes';
 
 interface HistoryEvent {
   id: string;
@@ -297,6 +298,26 @@ export const ProjectLayout: React.FC = () => {
             <Badge variant="lime" size="sm">
               {project.preferred_tech_stack}
             </Badge>
+            {(() => {
+              const theme = getThemeById(project.ui_theme);
+              return (
+                <div
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border shadow-2xs"
+                  style={{
+                    backgroundColor: theme.palette.badgeBg,
+                    color: theme.palette.badgeText,
+                    borderColor: theme.palette.border,
+                  }}
+                  title={`Visual Theme: ${theme.name}`}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: theme.palette.primary }}
+                  />
+                  <span>Theme: {theme.name}</span>
+                </div>
+              );
+            })()}
             {project.status === 'completed' && (
               <Badge variant="success" size="sm">
                 Production Ready
