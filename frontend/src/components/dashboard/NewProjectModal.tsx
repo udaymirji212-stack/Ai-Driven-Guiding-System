@@ -10,6 +10,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { CreateProjectPayload } from '../../services/projectApi';
+import { ThemeSelector } from '../common/ThemeSelector';
+import type { UIThemeId } from '../../types/theme';
+import { DEFAULT_THEME_ID } from '../../constants/themes';
 
 interface NewProjectModalProps {
   isOpen: boolean;
@@ -22,6 +25,7 @@ interface ProjectTemplate {
   category: string;
   icon: LucideIcon;
   techStack: string;
+  themeId: UIThemeId;
   idea: string;
   targetUsers: string;
   features: string;
@@ -34,6 +38,7 @@ const TEMPLATES: ProjectTemplate[] = [
     category: 'FinTech',
     icon: Receipt,
     techStack: 'React + FastAPI + PostgreSQL',
+    themeId: 'cyberpunk-neon',
     idea: 'An intelligent personal wealth & SaaS expense tracking platform that automatically categorizes transactions, forecasts monthly cashflows with AI, detects recurring subscription creep, and provides multi-currency investment dashboards.',
     targetUsers: 'Individual investors, freelance professionals, remote contractors, and small business owners.',
     features: 'Automated bank CSV parsing, subscription recurring billing alerts, AI budget forecasting, interactive wealth charts, multi-currency ledger, PDF tax summary export.',
@@ -44,6 +49,7 @@ const TEMPLATES: ProjectTemplate[] = [
     category: 'HealthTech',
     icon: Stethoscope,
     techStack: 'React + FastAPI + PostgreSQL',
+    themeId: 'deep-ocean',
     idea: 'A secure cloud electronic health records and telehealth video consultation system featuring patient intake triage, appointment scheduling, encrypted doctor notes, and prescription management.',
     targetUsers: 'Doctors, clinical nurses, telemedicine patients, and hospital administrators.',
     features: 'Patient registration with medical history, slot-based doctor appointment scheduler, WebRTC consultation room, digital prescription generator, audit logging.',
@@ -54,6 +60,7 @@ const TEMPLATES: ProjectTemplate[] = [
     category: 'AI & Knowledge',
     icon: FileCheck,
     techStack: 'React + FastAPI + PostgreSQL',
+    themeId: 'obsidian-dark',
     idea: 'An enterprise knowledge retrieval and semantic search engine allowing engineering and legal teams to upload PDFs, manuals, and markdown files, query them with natural language, and inspect cited snippet references.',
     targetUsers: 'Legal teams, compliance officers, developers, and corporate research analysts.',
     features: 'Multi-format document ingestion (PDF, DOCX, MD), chunking & vector embedding index, interactive AI chat with source citations, workspace permission scopes.',
@@ -64,6 +71,7 @@ const TEMPLATES: ProjectTemplate[] = [
     category: 'E-Commerce',
     icon: ShoppingCart,
     techStack: 'React + FastAPI + PostgreSQL',
+    themeId: 'sunset-coral',
     idea: 'A modern multi-vendor marketplace engine supporting storefront customization, real-time inventory management, stripe checkout, merchant payout dashboards, and order tracking.',
     targetUsers: 'Independent artisans, boutique merchants, and digital shoppers.',
     features: 'Product catalog with variants and media gallery, vendor store manager, cart & checkout, order status webhook notifications, customer review system.',
@@ -81,6 +89,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
   const [targetUsers, setTargetUsers] = useState('');
   const [expectedFeatures, setExpectedFeatures] = useState('');
   const [preferredTechStack, setPreferredTechStack] = useState('React + FastAPI + PostgreSQL');
+  const [selectedTheme, setSelectedTheme] = useState<UIThemeId>(DEFAULT_THEME_ID);
   const [constraints, setConstraints] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedTemplateIndex, setSelectedTemplateIndex] = useState<number | null>(null);
@@ -94,6 +103,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
     setTargetUsers(tmpl.targetUsers);
     setExpectedFeatures(tmpl.features);
     setPreferredTechStack(tmpl.techStack);
+    setSelectedTheme(tmpl.themeId);
     setConstraints(tmpl.constraints);
   };
 
@@ -109,6 +119,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
         target_users: targetUsers,
         expected_features: expectedFeatures,
         preferred_tech_stack: preferredTechStack,
+        ui_theme: selectedTheme,
         constraints,
       });
       onClose();
@@ -139,7 +150,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               Create New Software Project
             </h2>
             <p className="text-xs text-zinc-500 font-sans">
-              Describe your software concept or pick an instant starter template.
+              Describe your software concept, select UI theme styling, or pick an instant starter template.
             </p>
           </div>
         </div>
@@ -147,7 +158,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
         {/* Template Quick Selection */}
         <div className="mb-6">
           <label className="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-2.5">
-            Instant Starter Templates (Click to Auto-Fill)
+            Instant Starter Templates (Click to Auto-Fill & Pre-Select Theme)
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {TEMPLATES.map((t, idx) => {
@@ -234,6 +245,15 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
               onChange={(e) => setBusinessIdea(e.target.value)}
               placeholder="Describe the application, what problem it solves, what value it brings, and how it will work..."
               className="w-full rounded-lg border border-zinc-200 bg-white p-3 font-sans text-sm text-zinc-900 outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          {/* Theme Selector Section */}
+          <div className="pt-2 border-t border-zinc-100">
+            <ThemeSelector
+              selectedThemeId={selectedTheme}
+              onSelectTheme={(id) => setSelectedTheme(id)}
+              showPreview={true}
             />
           </div>
 
