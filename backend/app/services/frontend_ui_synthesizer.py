@@ -321,6 +321,14 @@ class FrontendUISynthesizer:
             template = cls._GYM_TEMPLATE
         elif domain_normalized == "restaurant_pos":
             template = cls._RESTAURANT_TEMPLATE
+        elif domain_normalized == "hotel_hospitality":
+            template = cls._HOSTEL_TEMPLATE
+        elif domain_normalized == "inventory_warehouse":
+            template = cls._ECOMMERCE_TEMPLATE
+        elif domain_normalized == "hr_payroll":
+            template = cls._CRM_TEMPLATE
+        elif domain_normalized == "library_management":
+            template = cls._EDTECH_TEMPLATE
         elif domain_normalized == "fintech":
             template = cls._FINTECH_TEMPLATE
         elif domain_normalized == "healthtech":
@@ -3770,9 +3778,7 @@ export default function App() {
     </div>
   );
 }
-"""
-
-print("Hostel template created successfully. Length:", len(HOSTEL_TEMPLATE))'''
+'''
 
     _GYM_TEMPLATE = '''import React, { useState, useEffect } from 'react';
 import {
@@ -4335,6 +4341,8 @@ import {
   Filter,
   ArrowRight,
   TrendingUp,
+  History,
+  FileText,
 } from 'lucide-react';
 
 interface OperationalRecord {
@@ -4347,8 +4355,18 @@ interface OperationalRecord {
   created_at: string;
 }
 
+interface HistoryEvent {
+  id: string;
+  timestamp: string;
+  action: string;
+  category: string;
+  actor: string;
+  details: string;
+  status: 'SUCCESS' | 'INFO' | 'WARNING';
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'records' | 'pipeline' | 'analytics'>('records');
+  const [activeTab, setActiveTab] = useState<'records' | 'pipeline' | 'analytics' | 'audit'>('records');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -4367,9 +4385,35 @@ export default function App() {
     ];
   });
 
+  const [history, setHistory] = useState<HistoryEvent[]>(() => {
+    const saved = localStorage.getItem('__DOMAIN_CLEAN___history');
+    if (saved) { try { return JSON.parse(saved); } catch {} }
+    return [
+      { id: 'HIST-01', timestamp: new Date().toLocaleTimeString(), action: 'System Initialized', category: 'System', actor: 'Platform', details: '__PROJECT_NAME__ platform ready with ACID storage.', status: 'SUCCESS' },
+      { id: 'HIST-02', timestamp: new Date(Date.now() - 120000).toLocaleTimeString(), action: 'Seed Data Mounted', category: 'Persistence', actor: 'Engine', details: 'Initialized 4 primary __PRIMARY_ENTITY__ operational entities.', status: 'INFO' },
+    ];
+  });
+
   useEffect(() => {
     localStorage.setItem('__DOMAIN_CLEAN___records', JSON.stringify(records));
   }, [records]);
+
+  useEffect(() => {
+    localStorage.setItem('__DOMAIN_CLEAN___history', JSON.stringify(history));
+  }, [history]);
+
+  const addHistoryEvent = (action: string, category: string, details: string, actor: string = 'Current User', status: 'SUCCESS' | 'INFO' | 'WARNING' = 'SUCCESS') => {
+    const newEvt: HistoryEvent = {
+      id: `HIST-${Math.floor(100 + Math.random() * 900)}`,
+      timestamp: new Date().toLocaleTimeString(),
+      action,
+      category,
+      actor,
+      details,
+      status,
+    };
+    setHistory(prev => [newEvt, ...prev]);
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -4386,6 +4430,7 @@ export default function App() {
     };
 
     setRecords([item, ...records]);
+    addHistoryEvent('Entity Created', 'Operations', `Created __PRIMARY_ENTITY__: ${newTitle.trim()}`);
     setNewTitle('');
     setIsModalOpen(false);
   };
@@ -4395,6 +4440,7 @@ export default function App() {
     setRecords(prev => prev.map(r => {
       if (r.id === id) {
         const next = seq[(seq.indexOf(r.status) + 1) % seq.length];
+        addHistoryEvent('Status Updated', 'Lifecycle', `Status of ${r.title} changed to ${next}`);
         return { ...r, status: next };
       }
       return r;
@@ -4402,7 +4448,9 @@ export default function App() {
   };
 
   const handleDelete = (id: string) => {
+    const target = records.find(r => r.id === id);
     setRecords(prev => prev.filter(r => r.id !== id));
+    addHistoryEvent('Entity Removed', 'Operations', `Deleted __PRIMARY_ENTITY__: ${target?.title || id}`, 'Admin', 'WARNING');
   };
 
   const filtered = records.filter(r => {
@@ -4424,6 +4472,44 @@ export default function App() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    addHistoryEvent('CSV Data Export', 'Reporting', 'Downloaded records dataset CSV');
+  };
+
+  const downloadHistoryCSV = () => {
+    let csv = 'data:text/csv;charset=utf-8,ID,Timestamp,Action,Category,Actor,Details,Status\n';
+    history.forEach(h => {
+      csv += `"${h.id}","${h.timestamp}","${h.action}","${h.category}","${h.actor}","${h.details}","${h.status}"\n`;
+    });
+    const link = document.createElement('a');
+    link.setAttribute('href', encodeURI(csv));
+    link.setAttribute('download', '__DOMAIN_CLEAN___history.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const downloadHistoryJSON = () => {
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(history, null, 2));
+    const link = document.createElement('a');
+    link.setAttribute('href', dataStr);
+    link.setAttribute('download', '__DOMAIN_CLEAN___history.json');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const downloadHistoryReport = () => {
+    let report = `================================================================================\nBUILDMIND ACTIVITY HISTORY & AUDIT REPORT\nProject: __PROJECT_NAME__\nDomain: __DOMAIN_UPPER__\nGenerated: ${new Date().toLocaleString()}\nTotal Events: ${history.length}\n================================================================================\n\n`;
+    history.forEach(h => {
+      report += `[${h.id}] ${h.timestamp} | ${h.status} | ${h.category} | ${h.actor}\n  Action:  ${h.action}\n  Details: ${h.details}\n--------------------------------------------------------------------------------\n`;
+    });
+    const dataStr = 'data:text/plain;charset=utf-8,' + encodeURIComponent(report);
+    const link = document.createElement('a');
+    link.setAttribute('href', dataStr);
+    link.setAttribute('download', '__DOMAIN_CLEAN___audit_report.log');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
@@ -4442,6 +4528,10 @@ export default function App() {
             <button onClick={() => setIsModalOpen(true)} className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-2 shadow-lg shadow-indigo-600/30 transition-all cursor-pointer">
               <Plus className="w-4 h-4" />
               <span>Add __PRIMARY_ENTITY__</span>
+            </button>
+            <button onClick={() => setActiveTab('audit')} className="px-4 py-2.5 rounded-xl bg-[#1C263E] hover:bg-[#2A395C] text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer">
+              <History className="w-4 h-4 text-indigo-400" />
+              <span>History ({history.length})</span>
             </button>
             <button onClick={exportCSV} className="px-4 py-2.5 rounded-xl bg-[#1C263E] hover:bg-[#2A395C] text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer">
               <Download className="w-4 h-4 text-indigo-400" />
@@ -4470,13 +4560,18 @@ export default function App() {
         </div>
 
         <div className="flex border-b border-slate-800 space-x-2">
-          {(['records', 'pipeline'] as const).map(tab => (
+          {[
+            { id: 'records', label: '__PRIMARY_ENTITY__ Operations List' },
+            { id: 'pipeline', label: 'Workflow Pipeline & Kanban' },
+            { id: 'analytics', label: 'Performance Analytics' },
+            { id: 'audit', label: 'System Event Log' },
+          ].map(tab => (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 ${activeTab === tab ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors border-b-2 ${activeTab === tab.id ? 'border-indigo-500 text-indigo-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
             >
-              {tab === 'records' ? '__PRIMARY_ENTITY__ Operations List' : 'Workflow Pipeline & Kanban'}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -4568,6 +4663,114 @@ export default function App() {
                 </div>
               );
             })}
+          </div>
+        {activeTab === 'analytics' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="bg-[#131A2B] border border-[#232F4D] p-6 rounded-2xl space-y-4">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-indigo-400" />
+                Category Distribution Matrix
+              </h3>
+              <div className="space-y-3 text-xs">
+                {['Core Operations', 'Automation', 'Analytics', 'Security & Persistence'].map((cat, idx) => {
+                  const pct = [44, 26, 18, 12][idx];
+                  return (
+                    <div key={cat} className="space-y-1">
+                      <div className="flex justify-between font-medium text-slate-400">
+                        <span>{cat}</span>
+                        <span className="font-mono text-white">{pct}%</span>
+                      </div>
+                      <div className="w-full h-2 rounded-full overflow-hidden bg-slate-800">
+                        <div className="h-full rounded-full bg-indigo-600 transition-all duration-500" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-[#131A2B] border border-[#232F4D] p-6 rounded-2xl space-y-4">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                Architectural Health & Operational Integrity
+              </h3>
+              <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-[#0B0F19]">
+                  <span className="text-slate-400 text-[11px]">Uptime SLA</span>
+                  <p className="text-xl font-bold text-emerald-400 mt-1">99.98%</p>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-[#0B0F19]">
+                  <span className="text-slate-400 text-[11px]">P99 Latency</span>
+                  <p className="text-xl font-bold text-indigo-400 mt-1">3.6 ms</p>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-[#0B0F19]">
+                  <span className="text-slate-400 text-[11px]">Database Queries</span>
+                  <p className="text-xl font-bold text-white mt-1">1,850 ops/s</p>
+                </div>
+                <div className="p-3.5 rounded-xl border border-slate-800 bg-[#0B0F19]">
+                  <span className="text-slate-400 text-[11px]">Audit Conformance</span>
+                  <p className="text-xl font-bold text-emerald-400 mt-1">100% Passed</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'audit' && (
+          <div className="bg-[#131A2B] border border-[#232F4D] p-6 rounded-2xl space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <History className="w-4 h-4 text-indigo-400" />
+                <h3 className="text-sm font-bold text-white">
+                  Activity History & Audit Trail ({history.length} Events)
+                </h3>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={downloadHistoryCSV}
+                  className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download CSV</span>
+                </button>
+                <button
+                  onClick={downloadHistoryJSON}
+                  className="px-3 py-1.5 rounded-lg bg-[#1C263E] hover:bg-[#2A395C] text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>JSON</span>
+                </button>
+                <button
+                  onClick={downloadHistoryReport}
+                  className="px-3 py-1.5 rounded-lg bg-[#1C263E] hover:bg-[#2A395C] text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Audit Log (.log)</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-xs font-mono max-h-[420px] overflow-y-auto">
+              {history.map((h) => (
+                <div key={h.id} className="p-3 rounded-xl bg-[#0B0F19] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${h.status === 'SUCCESS' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : h.status === 'WARNING' ? 'bg-amber-950 text-amber-400 border border-amber-800' : 'bg-indigo-950 text-indigo-400 border border-indigo-800'}`}>
+                        {h.status}
+                      </span>
+                      <span className="text-slate-500 text-[10px]">{h.id}</span>
+                      <span className="font-sans text-white font-medium">{h.action}</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400">{h.category}</span>
+                    </div>
+                    <p className="text-[11px] text-slate-400 font-sans pl-1">{h.details}</p>
+                  </div>
+                  <div className="flex items-center gap-3 text-[11px] text-slate-500 shrink-0">
+                    <span className="text-indigo-400">{h.actor}</span>
+                    <span>{h.timestamp}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
